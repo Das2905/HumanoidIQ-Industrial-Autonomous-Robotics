@@ -1,0 +1,20 @@
+HumanoidIQ pick-and-place, conveyor -> rack (Sim)
+500 episodes x 5 parts = 2500 attempts; part poses: head camera, PartNet (learned), head camera only; grasp by the learned SAC policy (wrist camera, closed loop)
+success = the part rests inside its own compartment; 95 % intervals are Wilson score intervals
+
+part        success          95 % CI  failures
+bearing    500/500    99.2-100.0 %  -
+bolt       500/500    99.2-100.0 %  -
+gear       500/500    99.2-100.0 %  -
+housing    499/500    98.9-100.0 %  {'ik_fail_place': 1}
+shaft      500/500    99.2-100.0 %  -
+all        2499/2500   99.8-100.0 %  {'ik_fail_place': 1}
+overall success rate 100.0 %
+
+placement error (part centre to compartment centre), placed parts: median 2.4 mm, 95th percentile 14.7 mm, max 24.5 mm
+robot cycle time (belt stopped -> back at ready), placed parts: median 8.80 s, max 9.46 s (excludes belt travel)
+
+perception: class correct 100.00 % (0 wrong of 2500); centre error (correct class, includes camera calibration error):
+  head camera:  median 4.2 mm, 95th percentile 8.3 mm, max 12.7 mm
+
+simulated in 2101 s wall time on 4 processes

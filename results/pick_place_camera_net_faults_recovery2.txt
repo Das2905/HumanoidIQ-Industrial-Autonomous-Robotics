@@ -1,0 +1,25 @@
+HumanoidIQ pick-and-place, conveyor -> rack (Sim)
+500 episodes x 5 parts = 2500 attempts; part poses: head camera, PartNet (learned), then a second look with the wrist camera; injected faults (nudge 15 %, slip 10 %, knock 10 % per attempt); recovery on (up to 2 retries, placement check)
+success = the part rests inside its own compartment; 95 % intervals are Wilson score intervals
+
+part        success          95 % CI  failures
+bearing    496/500    98.0- 99.7 %  {'grasp_miss': 4}
+bolt       500/500    99.2-100.0 %  -
+gear       463/500    90.0- 94.6 %  {'grasp_miss': 35, 'dropped': 2}
+housing    500/500    99.2-100.0 %  -
+shaft      480/500    93.9- 97.4 %  {'ik_fail_pick': 11, 'grasp_miss': 9}
+all        2439/2500   96.9- 98.1 %  {'grasp_miss': 48, 'ik_fail_pick': 11, 'dropped': 2}
+overall success rate 97.6 %
+
+placement error (part centre to compartment centre), placed parts: median 1.8 mm, 95th percentile 11.4 mm, max 44.1 mm
+robot cycle time (belt stopped -> back at ready), placed parts: median 9.88 s, max 23.22 s (excludes belt travel)
+
+perception: class correct 100.00 % (0 wrong of 2500); centre error (correct class, includes camera calibration error):
+  head camera:  median 4.2 mm, 95th percentile 8.3 mm, max 12.7 mm
+  final (after the wrist camera): median 0.9 mm, 95th percentile 1.9 mm, max 51.3 mm
+
+recovery: 245 parts needed a retry, 184 of them ended right ({'dropped': 265, 'grasp_miss': 46, 'ik_fail_pick': 12} recovered from)
+placement check: 1 flagged of 2440; of the flagged, 1 were really misplaced; misplaced but not flagged: 0
+failures the robot did not notice (silent): 0 of 61
+
+simulated in 2276 s wall time on 5 processes

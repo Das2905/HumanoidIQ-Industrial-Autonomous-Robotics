@@ -10,9 +10,12 @@ Every 0.1 s (10 Hz):
   observation  775 values: a 24 x 32 height map from the wrist depth camera (rendered at 48 x 64, averaged
                2 x 2; 0-60 mm above the belt scaled to 0-1), then 7 state values: TCP height above the belt, TCP lag (commanded minus actual height: something is in
                        the way), finger opening, left and right pad touching the part, yaw turned so far, time used
-  action       5 values in [-1, 1]: move along the finger direction and across it (8 mm, in the gripper's frame,
-               so the same way the wrist image turns), z (10 mm), turn (0.15 rad), and close (> 0.5 ends the
-               episode: the fingers close, the gripper lifts 6 cm, the grasp is judged)
+  action       4 values in [-1, 1]: move along the finger direction and across it (8 mm, in the gripper's frame,
+               so the same way the wrist image turns), z (10 mm), turn (0.15 rad). When the commanded height reaches
+               the lowest allowed TCP height (pads 2 mm above the belt), which is the grasp height of all five parts,
+               the episode ends: the fingers close, the gripper lifts 6 cm, the grasp is judged. So the policy decides
+               where to go down and when, not a separate "close" signal (with one, SAC never found a closing grasp:
+               a random close almost always happens high above the part)
   reward       +10 if the part is held after the lift; -0.02 per step; shaping by the change of a potential
                (distance of the TCP to the true grasp point, heading error of long parts, height above the grasp
                height), which leaves the best policy unchanged (Ng et al. 1999)
@@ -124,7 +127,7 @@ class GraspEnv(gym.Env):
         self.renderer.enable_depth_rendering()
         self.opt = mujoco.MjvOption(); self.opt.sitegroup[:] = 0
         self.observation_space = spaces.Box(-5, 5, (IMG_H * IMG_W // 4 + 7,), np.float32)
-        self.action_space = spaces.Box(-1, 1, (5,), np.float32)
+        self.action_space = spaces.Box(-1, 1, (4,), np.float32)
         self.np_random = np.random.default_rng(seed)
         self.name = None
 
@@ -244,8 +247,6 @@ class GraspEnv(gym.Env):
     def step(self, action):
         a = np.clip(np.asarray(action, float), -1, 1)
         self.t += 1
-        if a[4] > 0.5:                                                      # close, lift, judge
-            return self._finish()
         dxy = gripper_to_world(self.cmd[3], a[0], a[1]) * STEP_XY
         self.cmd[0] = np.clip(self.cmd[0] + dxy[0], self.start[0] - BOX_XY, self.start[0] + BOX_XY)
         self.cmd[1] = np.clip(self.cmd[1] + dxy[1], self.start[1] - BOX_XY, self.start[1] + BOX_XY)
@@ -254,6 +255,8 @@ class GraspEnv(gym.Env):
         for j, v in zip(self.base_a, self.cmd):
             self.d.ctrl[j] = v
         self._sim(DT)
+        if self.cmd[2] <= MIN_TCP_Z + 1e-6:                                 # down at grasp height: close, lift, judge
+            return self._finish()
         phi = self._potential()
         r = -0.02 + (phi - self.phi); self.phi = phi
         truncated = self.t >= T_MAX
@@ -282,13 +285,14 @@ class GraspEnv(gym.Env):
         a[:2] = np.clip(world_to_gripper(self.cmd[3], *(gp[:2] - self.cmd[:2])) / STEP_XY, -1, 1)
         yaw_err = wrap_half_pi(a_goal - self.cmd[3]) if GEOM[self.name]["axis"] != "any" else 0.0
         a[3] = np.clip(yaw_err / STEP_YAW, -1, 1)
-        a[2] = np.clip((z_goal - self.cmd[2]) / STEP_Z, -1, 1)
-        if np.hypot(*(gp[:2] - self.cmd[:2])) < 0.0015 and abs(yaw_err) < np.radians(2) and self.cmd[2] - z_goal < 0.001:
-            a[4] = 1.0                                                      # in place: close
-        else:
-            a[:4] = np.clip(a[:4] + self.np_random.normal(0, noise, 4), -1, 1)
-            a[4] = -1.0
-        return a.astype(np.float32)
+        aligned = np.hypot(*(gp[:2] - self.cmd[:2])) < 0.0015 and abs(yaw_err) < np.radians(2)
+        if aligned:                                                         # lined up: go down (and close there)
+            a[2] = np.clip((MIN_TCP_Z - self.cmd[2]) / STEP_Z, -1, 1)
+        else:                                                               # not yet: down to 3 cm above, no lower
+            a[2] = np.clip(min(0.0, MIN_TCP_Z + 0.03 - self.cmd[2]) / STEP_Z, -1, 1)
+            a[:2] = np.clip(a[:2] + self.np_random.normal(0, noise, 2), -1, 1)
+            a[3] = np.clip(a[3] + self.np_random.normal(0, noise), -1, 1)
+        return a[:4].astype(np.float32)
 
 
 # ---------------------------------------------------------------- scripted baselines
@@ -301,8 +305,5 @@ def scripted_action(env, use_truth=False):
     a[:2] = np.clip(world_to_gripper(env.cmd[3], *(tgt - env.cmd[:2])) / STEP_XY, -1, 1)
     if use_truth and GEOM[env.name]["axis"] != "any":
         a[3] = np.clip(wrap_half_pi(a_goal - env.cmd[3]) / STEP_YAW, -1, 1)
-    z_goal = max(z_goal, MIN_TCP_Z)
-    a[2] = np.clip((z_goal - env.cmd[2]) / STEP_Z, -1, 1)
-    if abs(env.cmd[2] - z_goal) < 1e-4 and np.all(np.abs(a[:2]) < 1e-3) and abs(a[3]) < 1e-3:
-        a[4] = 1.0
-    return a
+    a[2] = np.clip((MIN_TCP_Z - env.cmd[2]) / STEP_Z, -1, 1)              # straight down: closes at the bottom
+    return a[:4]

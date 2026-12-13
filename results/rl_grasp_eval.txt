@@ -1,0 +1,13 @@
+Grasp policies in the RL grasp environment (Sim): 1000 episodes each, the same episodes for every policy; success = the part is held after a 6 cm lift; 95 % Wilson intervals
+
+start error 4 mm (1 sigma)
+  SAC policy (wrist depth, closed loop)      1000/1000 = 100.0 % (99.6-100.0)   9.0 steps  bearing 100 bolt 100 gear 100 housing 100 shaft 100
+  scripted, from the head estimate            947/1000 =  94.7 % (93.1-95.9)   9.0 steps  bearing 87 bolt 99 gear 93 housing 95 shaft 100
+  scripted, from the true pose (reference)    996/1000 =  99.6 % (99.0-99.8)   9.0 steps  bearing 98 bolt 100 gear 100 housing 100 shaft 100
+
+start error 8 mm (1 sigma)
+  SAC policy (wrist depth, closed loop)       993/1000 =  99.3 % (98.6-99.7)   9.1 steps  bearing 99 bolt 98 gear 100 housing 99 shaft 100
+  scripted, from the head estimate            773/1000 =  77.3 % (74.6-79.8)   9.0 steps  bearing 62 bolt 96 gear 70 housing 60 shaft 99
+  scripted, from the true pose (reference)    997/1000 =  99.7 % (99.1-99.9)   9.0 steps  bearing 99 bolt 100 gear 100 housing 100 shaft 100
+
+evaluated in 182 s

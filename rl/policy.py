@@ -55,14 +55,13 @@ class GraspPolicy:
         return np.concatenate([self._image(cell).ravel(), state])
 
     def run(self, cell, name, tcp, ang):
-        """From hover above `tcp` with finger angle `ang`: act until the policy closes (True) or time runs out.
+        """From hover above `tcp` with finger angle `ang`: act until the policy has gone down to grasp height (True)
+        or time runs out.
         Returns (closed, TCP position, finger angle, steps)."""
         cmd = np.array([tcp[0], tcp[1], HOVER_Z, ang]); start = cmd.copy()
         ign = {cell.part_body[name]}
         for t in range(T_MAX):
             act, _ = self.model.predict(self.observe(cell, name, cmd, ang, t), deterministic=True)
-            if act[4] > 0.5:
-                return True, cmd[:3].copy(), float(cmd[3]), t + 1
             dxy = gripper_to_world(cmd[3], act[0], act[1]) * STEP_XY
             cmd[0] = np.clip(cmd[0] + dxy[0], start[0] - BOX_XY, start[0] + BOX_XY)
             cmd[1] = np.clip(cmd[1] + dxy[1], start[1] - BOX_XY, start[1] + BOX_XY)
@@ -75,4 +74,6 @@ class GraspPolicy:
             else:                                                           # not straight: joint move to the IK goal
                 q, ep, _ = cell.plan_ik(cmd[:3], pm, q0=cell.q_cmd, ignore=ign)
                 cell.move_joint(q, DT)
+            if cmd[2] <= MIN_TCP_Z + 1e-6:                                  # down at grasp height: close (as in training)
+                return True, cmd[:3].copy(), float(cmd[3]), t + 1
         return False, cmd[:3].copy(), float(cmd[3]), T_MAX

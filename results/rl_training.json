@@ -1,0 +1,65 @@
+{
+ "label": "Sim (rl/grasp_env.py, behaviour cloning + SAC)",
+ "steps_run": 120000,
+ "note": "stopped by hand at about 125,000 steps (planned 200,000) after two tests at 200/200; the policy kept is the first 100 % one (100,000 steps)",
+ "envs": 8,
+ "train_noise_m": 0.006,
+ "demo_steps": 40000,
+ "demo_success": 0.9940000000000001,
+ "bc_epochs": 5,
+ "critic_warmup": 20000,
+ "lr": 0.0001,
+ "ent_coef": 0.01,
+ "best_eval_success": 1.0,
+ "curve": [
+  {
+   "steps": 0,
+   "eval_success": 0.955,
+   "eval_steps": 9.2,
+   "train_success": null,
+   "wall_s": null
+  },
+  {
+   "steps": 20000,
+   "eval_success": 0.68,
+   "eval_steps": 19.0,
+   "train_success": 0.218,
+   "wall_s": 227
+  },
+  {
+   "steps": 40000,
+   "eval_success": 0.985,
+   "eval_steps": 9.9,
+   "train_success": 0.9079999999999999,
+   "wall_s": 466
+  },
+  {
+   "steps": 60000,
+   "eval_success": 0.99,
+   "eval_steps": 9.4,
+   "train_success": 0.992,
+   "wall_s": 726
+  },
+  {
+   "steps": 80000,
+   "eval_success": 0.995,
+   "eval_steps": 9.2,
+   "train_success": 0.988,
+   "wall_s": 993
+  },
+  {
+   "steps": 100000,
+   "eval_success": 1.0,
+   "eval_steps": 9.0,
+   "train_success": 0.986,
+   "wall_s": 1283
+  },
+  {
+   "steps": 120000,
+   "eval_success": 1.0,
+   "eval_steps": 9.0,
+   "train_success": 0.996,
+   "wall_s": 1542
+  }
+ ]
+}

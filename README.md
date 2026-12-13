@@ -8,8 +8,9 @@ scene.
 Milestone 1 covers the mechanical design and conventional pick-and-place with known part poses. Phase 4 adds
 cameras: a small trained network finds and identifies each part in the head-camera image, and a second look with the
 wrist camera corrects the position before the grasp. Phase 5 adds defect inspection: the same wrist-camera look
-checks each part, and defective parts go to the reject bin. Learned grasping (SAC) and recovery from failures are in
-progress.
+checks each part, and defective parts go to the reject bin. Phase 6 trains a closed-loop grasp policy with
+reinforcement learning (SAC) on the wrist camera's depth image. Phase 7 injects faults and adds recovery: retries
+after a missed or dropped grasp, and a check of every placement.
 
 > Every number below is either **Calc** (hand calculation from the CAD and catalogue data) or **Sim** (simulation:
 > FEA or MuJoCo). Nothing has been built or measured on hardware.
@@ -76,7 +77,7 @@ Closed loop, 500 episodes x 5 parts = 2500 attempts each, judged against the tru
 | Part poses from | Parts placed | Position error before the grasp, median / max | Placement error, median | Cycle time, median |
 |---|---|---|---|---|
 | Simulator (ground truth) | 100 % (99.8-100) | 0 | 0.9 mm | 8.60 s |
-| **PartNet + wrist camera** | **100 % (99.8-100)** | 1.0 / 3.3 mm | 1.6 mm | 9.54 s |
+| **PartNet + wrist camera** | **100 % (99.8-100)** | 0.9 / 2.9 mm | 1.4 mm | 9.54 s |
 | PartNet, head camera only | 99.4 % (99.0-99.6) | 4.2 / 12.7 mm | 2.9 mm | 8.70 s |
 | Classical depth rules + wrist camera | 94.3 % (93.3-95.2) | 1.0 / 105.6 mm | 1.6 mm | 9.54 s |
 | Classical depth rules, head camera only | 93.5 % (92.5-94.4) | 4.0 / 105.6 mm | 2.5 mm | 8.70 s |
@@ -136,9 +137,101 @@ must end in its compartment, a defective part in the reject bin
 | Cycle time, good part / rejected part | 9.54 s / 8.44 s (median) |
 | Part type from PartNet, defective parts included | 2500 / 2500 correct |
 
-The phase 4 table above was measured with the earlier hover look; the phase 5 run uses the new look pose (final
-position error median 0.9 mm, max 2.9 mm). Inspection sees the top of each part only: a defect on the underside would
-pass.
+The PartNet + wrist row of the phase 4 table was measured again with the new look pose; the classical + wrist row is
+from the earlier hover look. Inspection sees the top of each part only: a defect on the underside would pass.
+
+## Phase 6: a learned grasp (SAC) (Sim)
+
+The scripted grasp goes straight down over the estimated centre; it needs the extra wrist-camera look of phase 4
+to be reliable. Phase 6 instead trains a policy that grasps in closed loop: every 0.1 s it sees the wrist camera's
+depth image (as a 24 x 32 height map) and its own state (height, finger opening, pad contacts, how far it has
+turned) and moves the gripper by up to 8 mm and 0.15 rad. When it goes all the way down, the fingers close.
+
+**Training environment** (`rl/grasp_env.py`): the same CAD gripper, masses, pads and force-limited finger drive as on
+the G1, on a floating base with x, y, z and yaw position servos, above the conveyor belt. Each episode starts at hover
+height above where the head camera thinks the part is (error 6 mm, 1 sigma, in training) and randomizes the part, its
+pose (up to 60 mm from the belt centre, near the side guides), pad friction 0.5-1.0, belt friction 0.4-0.8, part mass
+x0.8-1.25, light and depth noise. Reward: +10 if the part is still held after a 6 cm lift, -0.02 per step, and
+potential-based shaping (distance to the grasp point, heading error, height), which leaves the best policy unchanged.
+
+**How it was trained** (`rl/train_sac.py`, [curve](results/rl_training.json)), and what did not work first:
+- Plain SAC never learned to close: a random close almost always happens far above the part, so closing looked bad.
+  With an explicit close action it stayed at 0 % after 60,000 steps. The fix was to drop the close action: the fingers
+  close when the policy goes down to grasp height (which is the same for all five parts).
+- 40,000 steps of demonstrations from a scripted expert that knows the true pose go into the replay buffer, and the
+  actor is first fitted to them (behaviour cloning). The policy itself never sees the true pose, only the camera.
+- With SAC's default settings the first updates destroyed the cloned policy (95.5 % before SAC, 0 % after 20,000
+  steps). A critic-only warm-up of 20,000 updates, a fixed small entropy bonus (0.01) and a lower learning rate
+  (1e-4) fixed that.
+- Then: 95.5 % before SAC, 68 % at 20,000 steps, 98.5 % at 40,000, 100 % at 100,000 (200 test episodes each);
+  stopped by hand at about 125,000 steps after two tests at 100 %. About 45 min on the laptop's CPU.
+
+**Result in the training environment** ([evaluation](results/rl_grasp_eval.txt)), 1000 episodes per policy, the
+same episodes for each:
+
+| Start error (1 sigma) | SAC policy, closed loop | Scripted, from the head estimate | Scripted, from the true pose |
+|---|---|---|---|
+| 4 mm (the head camera's) | **100.0 %** (99.6-100) | 94.7 % (93.1-95.9) | 99.6 % (99.0-99.8) |
+| 8 mm (a badly calibrated head camera) | **99.3 %** (98.6-99.7) | 77.3 % (74.6-79.8) | 99.7 % (99.1-99.9) |
+
+All three take about 9 steps (0.9 s) from hover to grasp. The policy is as good as knowing the true pose, and much
+better than the scripted grasp from the same estimate when the estimate gets worse (bearings, gears and housings
+suffer most: a finger lands on or in the part).
+
+**On the G1** (`rl/policy.py`): the same policy drives the G1's gripper, its actions turned into 0.1 s straight-line
+TCP moves through the arm's collision-checked IK, from the head camera's estimate alone (no extra wrist-camera look):
+| Grasp on the G1 (PartNet poses, 500 episodes x 5 parts) | Success | Placement error, median / 95th pct | Cycle time, median |
+|---|---|---|---|
+| Scripted, head camera only | 2485 / 2500 = 99.4 % (99.0-99.6) | 2.9 / 7.9 mm | 8.70 s |
+| Scripted, head camera + wrist-camera look (phase 4) | 2500 / 2500 = 100 % (99.8-100) | 1.4 / 4.4 mm | 9.54 s |
+| **SAC policy, head camera only** | **2499 / 2500 = 99.96 % (99.8-100)** | 2.4 / 14.7 mm | **8.80 s** |
+
+([result](results/pick_place_camera_net_head_only_sac.txt)) The policy removes the 15 grasp misses and drops of the
+scripted head-only grasp, and it is 0.74 s faster per part than the extra wrist-camera look. The one failure was a
+housing for which the arm's IK found no path to the rack. The cost: the policy does not grasp the part exactly at its
+centre, and the placement step does not know the offset, so placement errors are larger (95th percentile 14.7 mm,
+still inside the compartments). The policy was trained only in the floating-gripper environment, and from one
+training run.
+
+## Phase 7: faults and recovery (Sim)
+
+`sim/faults.py` injects three faults, each drawn independently per attempt (rates are a test mix, ASSUMED, not
+measured on any line):
+
+| Fault | Rate | What happens |
+|---|---|---|
+| Nudge | 15 % | the part is kicked (0.20-0.35 m/s) just before the fingers close |
+| Slip | 10 % | pad friction drops to 0.003 during the lift (an oily part): the part falls out |
+| Knock | 10 % | the part is kicked (0.4-0.8 m/s) as the fingers open over the rack |
+
+Recovery (`sim/pick_place.py`): after closing, the robot checks the finger opening and pad contacts (a miss); after
+the lift, whether the part rose with the hand (a drop). The drop check reads the part's height from the simulator, a
+stand-in for a sensor the real cell would need, such as pad force. After a miss or a drop it goes back to the ready pose, finds the part again with the head camera, takes the wrist-camera look and
+tries again (up to 2 retries). After every placement the wrist camera checks that the part lies inside its
+compartment and flags it if not.
+
+500 episodes x 5 parts, PartNet + wrist-camera look, the same seeds in both runs
+([without recovery](results/pick_place_camera_net_faults.txt),
+[with recovery](results/pick_place_camera_net_faults_recovery2.txt)):
+
+| | Without recovery | With recovery (2 retries) |
+|---|---|---|
+| Parts placed | 2260 / 2500 = 90.4 % (89.2-91.5) | **2439 / 2500 = 97.6 % (96.9-98.1)** |
+| Failures | 240 dropped | 48 grasp misses, 11 out of reach, 2 dropped |
+| Parts that needed a retry | - | 245, of which 184 ended in their compartment |
+| Cycle time, median (retried parts) | 9.54 s | 9.88 s (16.4 s, max 23.2 s) |
+| Placement check | - | 1 flagged, and it really was misplaced; 0 misplaced parts missed |
+| Failures the robot did not notice | - | **0 of 61** |
+
+What this shows and what it does not:
+- Slips caused every failure without recovery. Nudges and knocks caused none: the closing fingers re-centre a nudged
+  part, and the compartment walls hold a knocked one.
+- The remaining failures are mostly second attempts at parts that already fell once. Gears (35 misses) were missed on
+  the retry although their position was found within about 2 mm; the probable cause, not yet confirmed, is that a
+  dropped gear comes to rest tilted, which a grasp made for a flat-lying part does not handle. 11 shafts rolled out of
+  the arm's reach.
+- The placement check only flags a part; the robot does not take it out of the rack again.
+- Every failure is reported, so in a real cell an operator would be called for those 61 parts (2.4 %).
 
 ## The gripper
 
@@ -247,6 +340,16 @@ uv run python tools/train_inspect.py         # -> models/inspectnet.pt, results/
 uv run python tools/run_trials.py --episodes 500 --perception net --defects 0.2   # (about 22 min)
 ```
 
+Learned grasp (phase 6) and recovery (phase 7):
+
+```sh
+uv run python rl/train_sac.py --steps 200000   # -> models/grasp_sac.zip, results/rl_training.json (about 45 min)
+uv run python tools/eval_grasp.py              # -> results/rl_grasp_eval.*  (SAC vs scripted, about 5 min)
+uv run python tools/run_trials.py --episodes 500 --perception net --head-only --grasp sac   # SAC on the G1
+uv run python tools/run_trials.py --episodes 500 --perception net --faults                # faults, no recovery
+uv run python tools/run_trials.py --episodes 500 --perception net --faults --retries 2    # faults + recovery
+```
+
 `models/partnet.pt` is included, so the trials run without retraining.
 
 Change a dimension in `cad/params.py` and rerun the chain. The calc reads the robot data from the simulation scene
@@ -260,8 +363,8 @@ cad/params.py      every dimension and design value
 cad/gripper.py     gripper parts (build123d)
 cad/build.py       builds all parts (gripper and workstation), exports STEP and STL, writes the masses
 sim/               MuJoCo scene, G1 setup, IK, cell controller, pick-and-place task, simulated RGB-D cameras,
-                   defects (phase 5), fault injection (phase 7, in progress)
-rl/                grasp environment and SAC training (phase 6, in progress)
+                   defects (phase 5), fault injection (phase 7)
+rl/                grasp environment, SAC training, the policy on the G1 (phase 6)
 perception/        PartNet, the classical baseline, the wrist-camera refinement, InspectNet
 models/            trained PartNet and InspectNet weights
 tools/             calc, FEA, interference check, BOM, drawings, trials, loads, reachability, demo video,
