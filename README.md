@@ -166,6 +166,11 @@ potential-based shaping (distance to the grasp point, heading error, height), wh
 - Then: 95.5 % before SAC, 68 % at 20,000 steps, 98.5 % at 40,000, 100 % at 100,000 (200 test episodes each);
   stopped by hand at about 125,000 steps after two tests at 100 %. About 45 min on the laptop's CPU.
 
+Training curves of all three learned parts, on validation data they were not trained on
+([script](tools/plot_training.py)):
+
+![Training curves of PartNet, InspectNet and the SAC grasp policy](docs/images/training_curves.png)
+
 **Result in the training environment** ([evaluation](results/rl_grasp_eval.txt)), 1000 episodes per policy, the
 same episodes for each:
 
@@ -206,9 +211,23 @@ measured on any line):
 
 Recovery (`sim/pick_place.py`): after closing, the robot checks the finger opening and pad contacts (a miss); after
 the lift, whether the part rose with the hand (a drop). The drop check reads the part's height from the simulator, a
-stand-in for a sensor the real cell would need, such as pad force. After a miss or a drop it goes back to the ready pose, finds the part again with the head camera, takes the wrist-camera look and
-tries again (up to 2 retries). After every placement the wrist camera checks that the part lies inside its
-compartment and flags it if not.
+stand-in for a sensor the real cell would need, such as pad force. After a miss or a drop it goes back to the ready
+pose and tries again, up to 2 times:
+
+- **Find the part again.** A slipping part is squeezed out of the fingers and can land 20 cm away, on its edge or
+  against a side guide, and a shaft keeps rolling. The head camera searches the whole belt (depth above a belt plane
+  fitted in the same image, `search` in `perception/estimator.py`) and waits until two frames 0.25 s apart agree,
+  so the part has stopped moving. A part up the belt is brought back to the light barrier by the belt, a part at the
+  end stop is moved away from it by running the belt back. Off the belt, the part is reported lost.
+- **Never grasp blind.** If the wrist-camera look does not see the part, the attempt stops there.
+- **Mind the guides.** A finger angle is used only if the open fingers, and the space they sweep while closing, stay
+  clear of the side guides and the end stop (layout from the CAD). Next to a guide the fingers open only to the part
+  width + 12 mm, and the hand may turn the other way round.
+- **Fix the part's pose first.** A gear or bearing standing on its edge (the wrist camera measures its height) is
+  pushed over with the closed fingers. A shaft lying along a guide, too close for a finger, is rolled away from it
+  with the edge of one finger.
+
+After every placement the wrist camera checks that the part lies inside its compartment and flags it if not.
 
 500 episodes x 5 parts, PartNet + wrist-camera look, the same seeds in both runs
 ([without recovery](results/pick_place_camera_net_faults.txt),
@@ -216,22 +235,38 @@ compartment and flags it if not.
 
 | | Without recovery | With recovery (2 retries) |
 |---|---|---|
-| Parts placed | 2260 / 2500 = 90.4 % (89.2-91.5) | **2439 / 2500 = 97.6 % (96.9-98.1)** |
-| Failures | 240 dropped | 48 grasp misses, 11 out of reach, 2 dropped |
-| Parts that needed a retry | - | 245, of which 184 ended in their compartment |
-| Cycle time, median (retried parts) | 9.54 s | 9.88 s (16.4 s, max 23.2 s) |
-| Placement check | - | 1 flagged, and it really was misplaced; 0 misplaced parts missed |
-| Failures the robot did not notice | - | **0 of 61** |
+| Parts placed | 2260 / 2500 = 90.4 % (89.2-91.5) | **2498 / 2500 = 99.9 % (99.7-100)** |
+| Failures | 240 dropped | 1 gear dropped three times (three slips in a row), 1 gear fell off the belt |
+| Parts that needed a retry | - | 246, of which 244 ended in their compartment (6 were first pushed over) |
+| Cycle time, median | 9.54 s | 9.88 s; retried parts 17.6 s, max 35.6 s |
+| Placement check | - | 0 flagged, 0 misplaced parts missed |
+| Failures the robot did not notice | - | **0 of 2** |
+
+Slips are only 10 % of attempts, so the full trial meets few of the hard cases. The recovery bench
+(`tools/bench_recovery.py`, [result](results/recovery_bench.txt)) forces a slip on the first lift of every part,
+100 episodes per part; "before" is the same bench on the code of the first phase 7 version:
+
+| Part (100 forced slips each) | Before ([result](results/recovery_bench_before.txt)) | After | After: what happened |
+|---|---|---|---|
+| Gear | 45 | **98** | 10 pushed over from their edge first; 2 fell off the belt |
+| Bearing | 91 | **100** | 1 pushed over first |
+| Shaft | 50 | **97** | 7 rolled off a guide first; 1 grasp miss, 2 grasped but not placeable |
+| Bolt | 100 | **100** | - |
+| Housing | 96 | **98** | 2 out of the arm's reach |
+| All | 382 / 500 = 76.4 % (72.5-79.9) | **493 / 500 = 98.6 % (97.1-99.3)** | |
+
+A recovered part takes 17.2 s (median, max 38.2 s) instead of 9.5 s.
 
 What this shows and what it does not:
 - Slips caused every failure without recovery. Nudges and knocks caused none: the closing fingers re-centre a nudged
   part, and the compartment walls hold a knocked one.
-- The remaining failures are mostly second attempts at parts that already fell once. Gears (35 misses) were missed on
-  the retry although their position was found within about 2 mm; the probable cause, not yet confirmed, is that a
-  dropped gear comes to rest tilted, which a grasp made for a flat-lying part does not handle. 11 shafts rolled out of
-  the arm's reach.
+- The first phase 7 version reached 97.6 % (2439 / 2500): it looked for a dropped part only in the stop zone,
+  grasped where the part had been, and closed fingers into the side guides. Those were found by replaying the
+  failures one by one; the fixes do not change any first attempt (30 parts compared, identical).
+- A part that falls off the belt, or slips three times in a row, is not recovered; both are reported.
+- The faults, the pushes and the rolls are simulated: friction, rolling and squeezing out of a slippery grip are
+  MuJoCo contact models, not measurements.
 - The placement check only flags a part; the robot does not take it out of the rack again.
-- Every failure is reported, so in a real cell an operator would be called for those 61 parts (2.4 %).
 
 ## The gripper
 
@@ -348,9 +383,11 @@ uv run python tools/eval_grasp.py              # -> results/rl_grasp_eval.*  (SA
 uv run python tools/run_trials.py --episodes 500 --perception net --head-only --grasp sac   # SAC on the G1
 uv run python tools/run_trials.py --episodes 500 --perception net --faults                # faults, no recovery
 uv run python tools/run_trials.py --episodes 500 --perception net --faults --retries 2    # faults + recovery
+uv run python tools/bench_recovery.py --episodes 100   # -> results/recovery_bench.*  (a slip forced on every part)
+uv run python tools/plot_training.py                   # -> docs/images/training_curves.png
 ```
 
-`models/partnet.pt` is included, so the trials run without retraining.
+The trained models in `models/` are included, so the trials run without retraining.
 
 Change a dimension in `cad/params.py` and rerun the chain. The calc reads the robot data from the simulation scene
 and the measured loads and trial results from `results/`. `results/calc_inputs.json` holds the robot data, so the
@@ -366,9 +403,9 @@ sim/               MuJoCo scene, G1 setup, IK, cell controller, pick-and-place t
                    defects (phase 5), fault injection (phase 7)
 rl/                grasp environment, SAC training, the policy on the G1 (phase 6)
 perception/        PartNet, the classical baseline, the wrist-camera refinement, InspectNet
-models/            trained PartNet and InspectNet weights
+models/            trained PartNet, InspectNet and SAC grasp policy weights
 tools/             calc, FEA, interference check, BOM, drawings, trials, loads, reachability, demo video,
-                   vision dataset and training
+                   vision dataset and training, recovery bench, training curves
 docs/              drawings (PDF), BOM, README images
 results/           calc report, FEA, interference, trials, simulation loads, reachability, vision results
 thirdparty/        Unitree G1 model from MuJoCo Menagerie (g1.xml and its meshes only)

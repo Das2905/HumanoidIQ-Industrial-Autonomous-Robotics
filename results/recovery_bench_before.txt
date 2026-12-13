@@ -1,0 +1,13 @@
+Recovery bench run on the first phase 7 version (commit d61ea10), for comparison.
+HumanoidIQ recovery bench (Sim): one part per episode, slip forced on the first lift, no other faults,
+up to 2 retries; PartNet + wrist camera. 95 % intervals are Wilson score intervals.
+
+part        recovered        95 % CI  pushed over / rolled  failures
+gear        45/100    35.6- 54.8 %      0 / 0             {'grasp_miss': 51, 'ik_fail_pick': 3, 'dropped': 1}
+bearing     91/100    83.8- 95.2 %      0 / 0             {'grasp_miss': 9}
+shaft       50/100    40.4- 59.6 %      0 / 0             {'grasp_miss': 16, 'ik_fail_pick': 34}
+bolt       100/100    96.3-100.0 %      0 / 0             -
+housing     96/100    90.2- 98.4 %      0 / 0             {'ik_fail_pick': 4}
+
+robot cycle time of a recovered part: median 16.4 s, max 22.4 s
+simulated in 1253 s wall time on 5 processes

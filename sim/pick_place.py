@@ -7,13 +7,16 @@ optional `pose_noise` adds a perception-like error. Per part:
   -> above -> down -> close -> grip check -> lift -> over the slot -> down -> open -> up -> ready
 
 The result of every attempt is one of: placed (in the right compartment), wrong_slot, dropped, grasp_miss,
-belt_timeout, not_settled, ik_fail_pick, ik_fail_place.
+belt_timeout, not_settled, ik_fail_pick, ik_fail_place; with recovery (phase 7) also lost (no longer on the belt),
+not_found (the wrist camera does not see it), upright (still on its edge after a push) and at_guide (a shaft that
+could not be rolled away from a side guide).
 """
 import numpy as np
 from scipy.spatial.transform import Rotation as R
 
 from cad import params as P
 from sim.ik import down_pose_matrix
+from perception.estimator import END_STOP_Y
 
 GEOM = P.part_geometry()
 HOVER_Z = 0.88                      # TCP height above the work surfaces: a held part's lowest point clears the
@@ -62,7 +65,41 @@ def choose_grasp(cell, name, pose_noise, rng, est=None):
         a = wrap_half_pi(yaw + np.pi / 2)                                   # fingers close along the part's y axis
         cands = [a, a + np.pi]
     tcp = np.array([grasp[0], grasp[1], max(grasp[2], MIN_TCP_Z)])
-    return best_pose(cell, tcp, cands, ignore={cell.part_body[name]})
+    clear = [a for a in cands if grasp_opening(cell, g, tcp, a) is not None]
+    best = best_pose(cell, tcp, clear, ignore={cell.part_body[name]})
+    if best is None and len(clear) < len(cands):                            # next to a guide: try the hand turned round
+        best = best_pose(cell, tcp, [a + np.pi for a in clear], ignore={cell.part_body[name]})
+    return best
+
+
+def grasp_opening(cell, g, tcp, ang):
+    """How far to open the fingers for this grasp: normally the part width + 30 mm; next to a side guide or the end
+    stop as little as + 12 mm (the wrist camera places the part to about 1 mm), if that lets the fingers in. None if
+    even that does not fit."""
+    for extra in (0.03, 0.02, 0.012):
+        opening = min(g["width"] + extra, MAX_OPEN)
+        if fingers_clear(cell, tcp, ang, opening):
+            return opening
+    return None
+
+
+BELT_CHANNEL = P.CONV["belt_width"] / 2000 + 0.005     # m from the belt centre line to the inner face of a side guide
+
+
+def fingers_clear(cell, tcp, ang, opening):
+    """Can the open fingers come down at finger angle `ang` and close without a side guide or the end stop in their
+    way? The fingers and the space they sweep while closing must lie inside the channel the guides and the end stop
+    form (workstation layout from the CAD). Only parts that ended up next to a guide (after a drop) are affected."""
+    if tcp[2] - PAD_HALF > P.SURFACE_Z + P.CONV["side_guide_h"] / 1000:      # fingers end above the guides
+        return True
+    u = np.array([np.cos(ang), np.sin(ang)]); v = np.array([-u[1], u[0]])
+    reach = opening / 2 + P.GRIPPER["finger_t"] / 1000; half_w = P.GRIPPER["finger_w"] / 2000
+    for su in (-1, 1):
+        for sv in (-1, 1):
+            c = np.asarray(tcp[:2]) + su * reach * u + sv * half_w * v
+            if abs(c[0] - P.CONV["centre_x"]) > BELT_CHANNEL - 0.001 or c[1] < END_STOP_Y + 0.001:
+                return False
+    return True
 
 
 def wrist_cam_offset(cell):
@@ -123,6 +160,167 @@ def vertical(cell, pos, mat, duration, q_goal, ignore=None):
         cell.follow(plan)
     else:
         cell.move_joint(q_goal, 1.5 * duration)
+
+
+def search_at_rest(cell, estimator, rng, known, timeout=3.0):
+    """Search the belt until the part has come to rest: a dropped part, a shaft above all, can still be rolling. Two
+    head-camera frames 0.25 s apart must agree to 2 mm. None if the part is not on the belt."""
+    found = estimator.search(cell, rng, known)
+    t_end = cell.t + timeout
+    while found is not None and cell.t < t_end:
+        cell.wait(0.25)
+        again = estimator.search(cell, rng, known)
+        if again is None:
+            return None
+        moved = np.hypot(*(again["pos"][:2] - found["pos"][:2]))
+        found = again
+        if moved < 0.002:
+            break
+    return found
+
+
+def relocate(cell, estimator, rng, name, known):
+    """Recovery: find the part again after a miss or a drop. A dropped part can bounce far from the stop zone, so the
+    head camera searches the whole belt (depth only; the class is already known). If the part lies upstream of the
+    light barrier, the belt brings it back, as it brought it the first time. None if it is no longer on the belt."""
+    cell.phase = "recovery: head camera, whole belt"
+    cell.wait(PERCEPTION_S)
+    if not hasattr(estimator, "search"):
+        return estimator.estimate(cell, rng, name)
+    found = search_at_rest(cell, estimator, rng, known)
+    if found is not None and found["pos"][1] < END_STOP_Y + 0.055:          # at the end stop: no room for a finger
+        cell.phase = "recovery: belt runs back, away from the end stop"
+        cell.on_belt.add(name)                                              # (simulation bookkeeping: what the belt carries)
+        cell.run_belt_back(END_STOP_Y + 0.075 - found["pos"][1])
+        cell.wait(0.3)
+        cell.on_belt.discard(name)
+        found = search_at_rest(cell, estimator, rng, known)
+    if found is not None and found["pos"][1] > cell.barrier_y and not cell.barrier_broken():
+        cell.phase = "recovery: belt brings the part back to the light barrier"
+        cell.on_belt.add(name)                                              # (simulation bookkeeping: what the belt carries)
+        ok = cell.run_belt_until_barrier()
+        cell.wait(0.4)
+        cell.on_belt.discard(name)
+        if not ok:
+            return None
+        cell.wait(PERCEPTION_S)
+        found = estimator.search(cell, rng, known)
+    return found
+
+
+ROLL_PRESS, ROLL_STROKE = 0.0035, 0.020    # m: finger ends into the top of the shaft (the arm sags ~2 mm), stroke
+
+
+def roll_away(cell, refiner, rng, est, res):
+    """Recovery for a shaft lying along a side guide, too close to it for a finger to get in between: look with the
+    wrist camera, then set the edge of one finger (8 mm, clear of the guide) on top of the shaft and move it 20 mm
+    towards the belt centre; the shaft rolls and slides 8-19 mm away from the guide (Sim, tested at both guides).
+    False if it is not at a guide, does not lie along it, or the arm cannot make the move."""
+    if refiner is None or abs(est["pos"][0] - P.CONV["centre_x"]) < BELT_CHANNEL - 0.04:
+        return False                                                        # not at a guide
+    q_look = look_pose(cell, est["pos"][:2], down_pose_matrix(0.0), cell.q_cmd)
+    if q_look is None:
+        return False
+    cell.phase = "recovery: shaft at the side guide, wrist camera"
+    cell.move_joint(q_look, 1.0)
+    cell.wait(SETTLE + PERCEPTION_S)
+    est = refiner.refine(cell, rng, est)
+    if est is None:
+        return False
+    c = np.asarray(est["pos"][:2], float)
+    n = np.array([-np.sin(est["yaw"]), np.cos(est["yaw"])])                 # across the shaft
+    n *= -np.sign(n[0] * (c[0] - P.CONV["centre_x"])) or 1.0                # towards the belt centre
+    if abs(n[0]) < 0.5:
+        return False                                                        # end-on to the guide: grasp it instead
+    t = P.GRIPPER["finger_t"] / 1000; gap = 0.03                            # finger thickness, opening for the roll
+    f = c - n * (t / 2 - 0.0015)                                            # the guide-side finger: its front edge
+    tcp0 = f + n * (gap / 2 + t / 2)                                        # just past the top of the shaft
+    tcp1 = tcp0 + n * ROLL_STROKE
+    z = P.SURFACE_Z + P.SHAFT["d"] / 1000 - ROLL_PRESS + PAD_HALF
+    ign = set(cell.part_body.values())
+    cell.set_gripper(gap, 0.3)                                              # plan with the fingers as they will be
+    for turn in (0.0, np.pi):
+        mat = down_pose_matrix(np.arctan2(n[1], n[0]) + turn)             # fingers one behind the other along n
+        q_hi, ep, er = cell.plan_ik([tcp0[0], tcp0[1], HOVER_Z], mat)
+        if ep > 0.002 or er > 0.03 or not cell.ik.path_free(cell.d.qpos, cell.q_cmd, q_hi, n=20):
+            continue
+        down = straight(cell, [tcp0[0], tcp0[1], z], mat, 0.6, q_start=q_hi, ignore=ign)
+        roll = down and straight(cell, [tcp1[0], tcp1[1], z], mat, 0.5, q_start=down[-1], ignore=ign)
+        if roll:
+            break
+    else:
+        return False
+    cell.phase = "recovery: roll the shaft away from the side guide"
+    cell.move_joint(q_hi, 0.8)
+    cell.follow(down); cell.follow(roll)
+    vertical(cell, [tcp1[0], tcp1[1], HOVER_Z], mat, 0.5, q_hi)
+    cell.set_gripper(MAX_OPEN, 0.3)
+    res["rolled"] = res.get("rolled", 0) + 1
+    return True
+
+
+def look_and_tip(cell, refiner, rng, est, res):
+    """Recovery when no grasp fits (e.g. a part standing on its edge right at a side guide): look with the wrist camera
+    anyway, and if the part is not lying flat, push it over. True if it was pushed."""
+    for ang in (0.0, np.pi / 2, np.pi / 4, -np.pi / 4):
+        q_look = look_pose(cell, est["pos"][:2], down_pose_matrix(ang), cell.q_cmd)
+        if q_look is not None:
+            break
+    else:
+        return False
+    cell.phase = "recovery: no grasp fits, look with the wrist camera"
+    cell.move_joint(q_look, 1.0)
+    cell.wait(SETTLE + PERCEPTION_S)
+    est2 = refiner.refine(cell, rng, est)
+    if est2 is None or not est2.get("upright"):
+        return False
+    cell.phase = "recovery: the part stands on its edge, push it over"
+    ok = tip_over(cell, est2, q_look)
+    res["tipped" if ok else "tip_fail"] = res.get("tipped" if ok else "tip_fail", 0) + 1
+    return ok
+
+
+def tip_over(cell, est, q_ref):
+    """Push a round part that stands on its edge (or leans) over, so that it lies flat: fingers closed, the hand comes
+    down beside it, clear of it, then moves straight through where its top is, at 2/3 of its height (above the side
+    guide if the push starts over it). Returns False if the arm cannot do the move (nothing is touched then)."""
+    d0 = np.asarray(est["push_dir"], float); ridge = np.asarray(est["ridge"], float)
+    reach = P.GRIPPER["finger_w"] / 2000                                    # finger half-width along the push
+    ign = set(cell.part_body.values())
+    plan = None
+    for d, back in ((d0, est["back"]), (-d0, est.get("front"))):           # the other way only if clear of guides
+        if back is None:
+            continue
+        start = ridge + d * (back - reach - 0.008)
+        end = ridge + d * 0.03
+        over_guide = abs(start[0] - P.CONV["centre_x"]) > BELT_CHANNEL - 0.012
+        if over_guide and d is not d0:
+            continue
+        tip = P.SURFACE_Z + 0.65 * est["top_h"]
+        if over_guide:                                                      # starts over the guide: stay above it
+            tip = max(tip, P.SURFACE_Z + P.CONV["side_guide_h"] / 1000 + 0.004)
+        z = tip + PAD_HALF                                                  # TCP height for the fingertips at `tip`
+        for turn in (0.0, np.pi):
+            mat = down_pose_matrix(np.arctan2(d[1], d[0]) + np.pi / 2 + turn)   # fingers side by side across the push
+            q_hi, ep, er = cell.plan_ik([start[0], start[1], HOVER_Z], mat, q0=q_ref)
+            if ep > 0.002 or er > 0.03 or not cell.ik.path_free(cell.d.qpos, cell.q_cmd, q_hi, n=20):
+                continue
+            down = straight(cell, [start[0], start[1], z], mat, 0.6, q_start=q_hi)   # must not touch the part
+            push = down and straight(cell, [end[0], end[1], z], mat, 0.8, q_start=down[-1], ignore=ign)
+            if push:
+                plan = (q_hi, down, push, end, mat); break
+        if plan:
+            break
+    if plan is None:
+        return False
+    q_hi, down, push, end, mat = plan
+    cell.set_gripper(0.0, 0.3)
+    cell.move_joint(q_hi, 0.8)
+    cell.follow(down); cell.follow(push)
+    cell.wait(0.3)
+    vertical(cell, [end[0], end[1], HOVER_Z], mat, 0.5, q_hi)
+    cell.set_gripper(MAX_OPEN, 0.3)
+    return True
 
 
 def go_ready(cell, duration=1.2):
@@ -199,19 +397,35 @@ def pick_and_place(cell, name, rng, pose_noise=None, slot=None, estimator=None):
             res["recovered_from"].append(failure)
             cell.phase = f"recovery after {failure}: look again (attempt {attempt + 1})"
             if est is not None:
-                cell.wait(PERCEPTION_S)
-                est = estimator.estimate(cell, rng_e, name)
+                est = relocate(cell, estimator, rng_e, name, first_name)
                 if est is None:
                     failure = "lost"; break
                 est = dict(est, name=first_name)                            # keep the first identification
         failure = None
         cell.phase = "plan grasp: collision-checked IK"
+        if attempt > 0:                                                     # plan with the fingers as narrow as they
+            cell.set_gripper(min(g["width"] + 0.012, MAX_OPEN), 0.3)        # may open (grasp_opening)
         plan = choose_grasp(cell, name, pose_noise, rng, est)
+        for _ in range(3 if attempt > 0 and est is not None and est["name"] == "shaft" else 0):
+            if plan is not None or not roll_away(cell, refiner, rng_e, est, res):   # shaft at a guide: roll it away
+                break
+            go_ready(cell)
+            est = relocate(cell, estimator, rng_e, name, first_name)
+            if est is None:
+                break
+            est = dict(est, name=first_name)
+            plan = choose_grasp(cell, name, pose_noise, rng, est)
+        if est is None:
+            failure = "lost"; break
         if plan is None:
+            if res.get("rolled"):
+                failure = "at_guide"; continue
+            if attempt > 0 and refiner is not None and look_and_tip(cell, refiner, rng_e, est, res):
+                failure = "upright"; go_ready(cell); continue               # pushed over: next attempt looks again
             failure = "ik_fail_pick"; continue
         tcp, ang, mat, q_hover, descent = plan
         cell.phase = "approach"
-        cell.set_gripper(min(g["width"] + 0.03, MAX_OPEN), 0.0)
+        cell.set_gripper(grasp_opening(cell, g, tcp, ang) or min(g["width"] + 0.03, MAX_OPEN), 0.0)
         q_look = None
         if est is not None and refiner is not None:                         # second look: wrist camera over the part
             q_look = look_pose(cell, est["pos"][:2], mat, q_hover)
@@ -222,6 +436,19 @@ def pick_and_place(cell, name, rng, pose_noise=None, slot=None, estimator=None):
             cell.phase = "perception: wrist camera" + (" (inspection)" if inspecting else "")
             cell.wait(PERCEPTION_S)
             est2 = refiner.refine(cell, rng_e, est)
+            if est2 is not None and attempt > 0 and est2.get("upright"):  # recovery: on its edge, push it over
+                cell.phase = "recovery: the part stands on its edge, push it over"
+                ok = tip_over(cell, est2, q_hover)
+                res["tipped" if ok else "tip_fail"] = res.get("tipped" if ok else "tip_fail", 0) + 1
+                cell.move_joint(q_hover if q_look is None else q_look, 0.8)
+                cell.wait(SETTLE)
+                cell.phase = "perception: wrist camera"
+                cell.wait(PERCEPTION_S)
+                est2 = refiner.refine(cell, rng_e, est2)
+                if est2 is not None and est2.get("upright"):
+                    failure = "upright"; go_ready(cell); continue
+            if est2 is None and attempt > 0:                                # recovery: never grasp blind
+                failure = "not_found"; go_ready(cell); continue
             if inspecting:
                 verdict = inspector.inspect(cell, rng_e, est2 or est, refiner.last)
                 res["inspect"] = verdict["label"]; res["p_defect"] = round(verdict["p_defect"], 3)
@@ -231,6 +458,7 @@ def pick_and_place(cell, name, rng, pose_noise=None, slot=None, estimator=None):
             if plan2 is not None:
                 est, plan = est2, plan2
                 tcp, ang, mat, q_hover, descent = plan
+                cell.set_gripper(grasp_opening(cell, g, tcp, ang) or min(g["width"] + 0.03, MAX_OPEN), 0.0)
                 p_true, _ = cell.part_pose(name)
                 res["est_err_mm"] = round(float(np.hypot(*(np.asarray(est["pos"][:2]) - p_true[:2]))) * 1000, 1)
             if plan2 is not None or q_look is not None:

@@ -51,6 +51,7 @@ class Cell:
         self.belt_cy = P.conveyor_centre_y(); self.belt_half_l = c["length"] / 2000; self.belt_half_w = c["belt_width"] / 2000
         self.barrier_y = self.belt_cy - self.belt_half_l + 0.008 + 0.07
         self.belt_geom = m.geom("belt").id
+        self.belt_dir = 1                                                   # -1: running in reverse (recovery)
         self.belt_mu = float(m.geom_friction[self.belt_geom, 0])
         rng = np.random.default_rng(0)                                      # fixed, so runs are repeatable
         self.random_seeds = [rng.uniform(self.ik.lo, self.ik.hi) * np.r_[0.3, 0.3, 0.3, [0.8] * 7] for _ in range(8)]
@@ -143,7 +144,7 @@ class Cell:
                   and p[2] < P.SURFACE_Z + 0.03)
             if on:
                 v = self.part_vadr[n]
-                self.d.qvel[v:v + 2] = [0.0, -P.CONV["speed"]]
+                self.d.qvel[v:v + 2] = [0.0, -P.CONV["speed"] * self.belt_dir]
                 self.d.qvel[v + 3:v + 6] *= 0.9                                # no spin on the belt
 
     # ------------------------------------------------------------ stepping
@@ -161,7 +162,7 @@ class Cell:
             mujoco.mj_step(m, d)
         self.q_prev = self.q_cmd.copy()
         self.t += CTRL_DT
-        if self.belt_on and self.barrier_broken():
+        if self.belt_on and self.belt_dir > 0 and self.barrier_broken():
             self.set_belt(False)
             self.log("light barrier: belt stopped")
         if self.frame_cb:
@@ -170,6 +171,13 @@ class Cell:
     def wait(self, seconds):
         for _ in range(int(round(seconds / CTRL_DT))):
             self.step()
+
+    def run_belt_back(self, distance):
+        """Recovery: run the belt in reverse for `distance` metres (the light barrier does not stop it), then stop."""
+        self.belt_dir = -1; self.set_belt(True)
+        for _ in range(int(round(distance / P.CONV["speed"] / CTRL_DT))):
+            self.step()
+        self.set_belt(False); self.belt_dir = 1
 
     def run_belt_until_barrier(self, timeout=15.0):
         self.set_belt(True)
