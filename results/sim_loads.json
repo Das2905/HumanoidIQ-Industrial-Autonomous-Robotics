@@ -1,0 +1,39 @@
+{
+ "part_acc_mps2": {
+  "bolt": 4.532411413214924,
+  "shaft": 4.087338520798303,
+  "bearing": 1.4331506118657853,
+  "housing": 2.343391226772519,
+  "gear": 8.906536747037356
+ },
+ "pad_force_n": {
+  "bolt": 39.99999991043821,
+  "shaft": 40.000002919231804,
+  "bearing": 39.99999179867642,
+  "housing": 40.31931344776322,
+  "gear": 40.00000500968598
+ },
+ "wrist_torque_nm": {
+  "right_wrist_roll_joint": 1.0604416757440447,
+  "right_wrist_pitch_joint": 0.7721785045265506,
+  "right_wrist_yaw_joint": 1.0580791820736408
+ },
+ "gripper_drive_n": 80.0,
+ "wrist_torque_p99_nm": {
+  "right_wrist_roll_joint": 0.7080966628139356,
+  "right_wrist_pitch_joint": 0.4045504405078633,
+  "right_wrist_yaw_joint": 0.39485792023851884
+ },
+ "wrist_torque_median_nm": {
+  "right_wrist_roll_joint": 0.30970982328496177,
+  "right_wrist_pitch_joint": 0.019554722368610555,
+  "right_wrist_yaw_joint": 0.03807204993563573
+ },
+ "wrist_limit_nm": {
+  "right_wrist_roll_joint": 25.0,
+  "right_wrist_pitch_joint": 5.0,
+  "right_wrist_yaw_joint": 5.0
+ },
+ "episodes": 20,
+ "note": "Sim: peaks over all episodes; part acceleration from 50 Hz velocity differences while both pads press on the part above the work surface and nothing else touches it; wrist torques are the joint servo torques"
+}

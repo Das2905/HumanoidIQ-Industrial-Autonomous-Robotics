@@ -1,0 +1,178 @@
+{
+ "grip_force_worst": {
+  "value": 25.256380110463496,
+  "limit": 40.0,
+  "unit": "N",
+  "ok": true,
+  "margin": 1.5837582355449407
+ },
+ "bolt_torsion": {
+  "value": 0.0013761310287760018,
+  "limit": 0.04,
+  "unit": "N*m",
+  "ok": true,
+  "margin": 29.066999554234275
+ },
+ "screw_vonmises": {
+  "value": 1.9900868659072057,
+  "limit": 190.0,
+  "unit": "MPa",
+  "ok": true,
+  "margin": 95.4732194131567
+ },
+ "nut_pressure": {
+  "value": 0.35123849509935523,
+  "limit": 10.0,
+  "unit": "MPa",
+  "ok": true,
+  "margin": 28.4706834231575
+ },
+ "screw_critical_speed": {
+  "value": 2400.0,
+  "limit": 61226.8777670218,
+  "unit": "rpm",
+  "ok": true,
+  "margin": 25.511199069592415
+ },
+ "motor_stall_max_nmm": 473.025,
+ "motor_stall_out_min": {
+  "value": 218.50219565217392,
+  "limit": 171.02895546236326,
+  "unit": "N*mm",
+  "ok": true,
+  "margin": 1.2775742859533377
+ },
+ "motor_stall_out_max_gear": {
+  "value": 242.78021739130435,
+  "limit": 473.025,
+  "unit": "N*mm",
+  "ok": true,
+  "margin": 1.948367149031733
+ },
+ "motor_stall_out_max_gearhead": {
+  "value": 242.78021739130435,
+  "limit": 250.0,
+  "unit": "N*mm",
+  "ok": true,
+  "margin": 1.0297379361723655
+ },
+ "motor_clamp_torque_gearhead": {
+  "value": 85.51447773118163,
+  "limit": 200.0,
+  "unit": "N*mm",
+  "ok": true,
+  "margin": 2.338785259599064
+ },
+ "motor_speed_moving": {
+  "value": 2649.4752031827607,
+  "limit": 2640.0,
+  "unit": "rpm",
+  "ok": true,
+  "margin": 1.0035890921146822
+ },
+ "motor_input_speed": {
+  "value": 10666.666666666666,
+  "limit": 12000.0,
+  "unit": "rpm",
+  "ok": true,
+  "margin": 1.125
+ },
+ "motor_rms_current": {
+  "value": 0.6400028113078244,
+  "limit": 0.906,
+  "unit": "A",
+  "ok": true,
+  "margin": 1.4156187816560042
+ },
+ "gearhead_radial_load": {
+  "value": 10.706188991342335,
+  "limit": 16.666666666666668,
+  "unit": "N",
+  "ok": true,
+  "margin": 1.556731968784068
+ },
+ "gearhead_power_moving": {
+  "value": 1.1863098304308322,
+  "limit": 6.5,
+  "unit": "W",
+  "ok": true,
+  "margin": 5.4791757037361775
+ },
+ "motor_torque_req_nmm": 85.51447773118163,
+ "gear_root_stress_clamp": {
+  "value": 10.846929155691344,
+  "limit": 20.0,
+  "unit": "MPa",
+  "ok": true,
+  "margin": 1.843839829036412
+ },
+ "gear_root_stress_stall_fault": {
+  "value": 30.79501726859735,
+  "limit": 60.0,
+  "unit": "MPa",
+  "ok": true,
+  "margin": 1.948367149031733
+ },
+ "guide_MP": {
+  "value": 2.6127895347827748,
+  "limit": 7.35,
+  "unit": "N*m",
+  "ok": true,
+  "margin": 2.8130853641876183
+ },
+ "guide_MY": {
+  "value": 0.6,
+  "limit": 7.35,
+  "unit": "N*m",
+  "ok": true,
+  "margin": 12.25
+ },
+ "guide_C0": {
+  "value": 22.86122139744037,
+  "limit": 2550.0,
+  "unit": "N",
+  "ok": true,
+  "margin": 111.5425967698081
+ },
+ "finger_stress": {
+  "value": 6.647727272727273,
+  "limit": 430.0,
+  "unit": "MPa",
+  "ok": true,
+  "margin": 64.68376068376068
+ },
+ "finger_beam": {
+  "L_mm": 39.0,
+  "M_nm": 1.56,
+  "sigma_mpa": 6.647727272727273,
+  "delta_um": 11.751735450741727
+ },
+ "jaw_screw_tension": {
+  "value": 130.63947673913873,
+  "limit": 1577.408,
+  "unit": "N",
+  "ok": true,
+  "margin": 12.074512539190374
+ },
+ "jaw_screw_thread_strip": {
+  "value": 1577.408,
+  "limit": 4071.5040790523717,
+  "unit": "N",
+  "ok": true,
+  "margin": 2.5811356852839418
+ },
+ "wrist_pitch_static": {
+  "value": 1.3344772853961715,
+  "limit": 5.0,
+  "unit": "N*m",
+  "ok": true,
+  "margin": 3.746785392840636
+ },
+ "conveyor_power": {
+  "value": 0.9106091919528521,
+  "limit": 10.0,
+  "unit": "W",
+  "ok": true,
+  "margin": 10.981659408197324
+ }
+}

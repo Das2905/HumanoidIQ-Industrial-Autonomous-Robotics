@@ -1,0 +1,17 @@
+HumanoidIQ milestone 1: conventional pick-and-place, conveyor -> rack (Sim)
+500 episodes x 5 parts = 2500 attempts; part poses: simulator ground truth
+success = the part rests inside its own compartment; 95 % intervals are Wilson score intervals
+
+part        success          95 % CI  failures
+bearing    500/500    99.2-100.0 %  -
+bolt       500/500    99.2-100.0 %  -
+gear       500/500    99.2-100.0 %  -
+housing    500/500    99.2-100.0 %  -
+shaft      500/500    99.2-100.0 %  -
+all        2500/2500   99.8-100.0 %  -
+overall success rate 100.0 %
+
+placement error (part centre to compartment centre), placed parts: median 0.9 mm, 95th percentile 2.9 mm, max 5.6 mm
+robot cycle time (belt stopped -> back at ready), placed parts: median 8.60 s, max 9.26 s (excludes belt travel)
+
+simulated in 364 s wall time on 8 processes

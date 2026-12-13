@@ -1,0 +1,21 @@
+{
+ "label": "Sim (FEA)",
+ "elements": 57787,
+ "dofs": 269283,
+ "mesh_size_mm": 1.2,
+ "load_n": 40.00000000000008,
+ "vm_max_mpa": 11.904277591530183,
+ "vm_max_at_mm": [
+  61.50701174541137,
+  40.09633771182403,
+  0.456837992826272
+ ],
+ "margin_to_yield": 36.121469504872955,
+ "pad_deflection_um": 13.91969043501526,
+ "max_displacement_um": 21.90621231002666,
+ "beam_pad_deflection_um": 11.751735450741727,
+ "section_x_mm": 71.0,
+ "sigma_xx_section_fea_mpa": 5.037491911562311,
+ "sigma_section_beam_mpa": 4.943181818181818,
+ "note": "beam theory clamps the finger at the end of the base plate; the FEA also lets the 6 mm base plate and the root bend, so its deflection is larger. The peak von Mises stress sits in the R1 root fillet, where beam theory does not apply (stress concentration)."
+}

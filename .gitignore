@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.DS_Store
+out/
+cad/step/
+sim/assets/
+sim/scene.xml

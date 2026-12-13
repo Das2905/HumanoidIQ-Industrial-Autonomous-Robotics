@@ -1,0 +1,128 @@
+{
+ "static": {
+  "mass_kg": 0.424596056038708,
+  "com_m": [
+   0.02714364738756201,
+   0.005408054999829188,
+   0.004197013372383639
+  ],
+  "parts": [
+   {
+    "part": "flange",
+    "material": "EN AW-6082 T6",
+    "mass_kg": 0.03146950325701224
+   },
+   {
+    "part": "housing",
+    "material": "EN AW-6082 T6",
+    "mass_kg": 0.16340100480825104
+   },
+   {
+    "part": "cover",
+    "material": "EN AW-6082 T6",
+    "mass_kg": 0.040013225853154116
+   },
+   {
+    "part": "bearing_block_l",
+    "material": "EN AW-6082 T6",
+    "mass_kg": 0.011997221995528799
+   },
+   {
+    "part": "bearing_block_r",
+    "material": "EN AW-6082 T6",
+    "mass_kg": 0.011997221995528799
+   },
+   {
+    "part": "lead_screw",
+    "material": "1.4305 stainless steel",
+    "mass_kg": 0.03876910688496366
+   },
+   {
+    "part": "gear_screw",
+    "material": "POM-C",
+    "mass_kg": 0.001152831399433791
+   },
+   {
+    "part": "gear_motor",
+    "material": "POM-C",
+    "mass_kg": 0.0015356223116091857
+   },
+   {
+    "part": "gearmotor",
+    "material": "bought, maxon DCX 16 L + GPX 16 3.9:1",
+    "mass_kg": 0.062
+   },
+   {
+    "part": "motor_plate",
+    "material": "EN AW-6082 T6",
+    "mass_kg": 0.012860317533226334
+   },
+   {
+    "part": "rail",
+    "material": "steel (MGN9, bought)",
+    "mass_kg": 0.0494
+   }
+  ]
+ },
+ "jaw_left": {
+  "mass_kg": 0.07791321047966351,
+  "com_m": [
+   0.06334174099635478,
+   0.010051744629532363,
+   0.004346071986533986
+  ],
+  "parts": [
+   {
+    "part": "carriage",
+    "material": "steel (MGN9C, bought)",
+    "mass_kg": 0.016
+   },
+   {
+    "part": "jaw",
+    "material": "EN AW-7075 T6",
+    "mass_kg": 0.04033814812781282
+   },
+   {
+    "part": "nut_slider",
+    "material": "CuSn7 bronze",
+    "mass_kg": 0.02013506235185069
+   },
+   {
+    "part": "pad",
+    "material": "NBR 70 Shore A",
+    "mass_kg": 0.00144
+   }
+  ]
+ },
+ "jaw_right": {
+  "mass_kg": 0.07791321047966349,
+  "com_m": [
+   0.0633417409963548,
+   -0.010051744629532367,
+   0.004346071986533987
+  ],
+  "parts": [
+   {
+    "part": "carriage",
+    "material": "steel (MGN9C, bought)",
+    "mass_kg": 0.016
+   },
+   {
+    "part": "jaw",
+    "material": "EN AW-7075 T6",
+    "mass_kg": 0.040338148127812806
+   },
+   {
+    "part": "nut_slider",
+    "material": "CuSn7 bronze",
+    "mass_kg": 0.02013506235185069
+   },
+   {
+    "part": "pad",
+    "material": "NBR 70 Shore A",
+    "mass_kg": 0.00144
+   }
+  ]
+ },
+ "total_kg": 0.580422476998035
+}
