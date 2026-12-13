@@ -53,6 +53,17 @@ BOLT = dict(d=10.0, length=50.0, head_af=16.0, head_h=6.4)                      
 HOUSING = dict(size=(60.0, 45.0, 35.0), bore=30.0, material="aluminium")             # bearing housing block
 COMPONENTS = ["gear", "bearing", "shaft", "bolt", "housing"]
 RACK_SLOT = {"gear": (0, 0), "bearing": (2, 1), "shaft": (1, 0), "bolt": (1, 1), "housing": (2, 0)}   # (col, row)
+# ---------------- defects (phase 5): what the inspection must find; each part type has one shape defect, all can corrode
+DEFECTS = dict(
+    types={"gear": ["broken_tooth", "corrosion"], "bearing": ["open_shield", "corrosion"], "shaft": ["short", "corrosion"],
+           "bolt": ["short", "corrosion"], "housing": ["missing_hole", "corrosion"]},
+    short_shaft=80.0,           # mm instead of 90 (wrong cut length)
+    short_bolt=40.0,            # mm shank: an M10 x 40 mixed in with the M10 x 50
+    tooth_stub=1.0,             # mm of the broken tooth left above the root circle
+    ball_d=7.938, balls=8,      # 6204 rolling elements, visible when the top shield is missing
+    corrosion_d=(4.0, 10.0),    # mm, diameter range of a corrosion patch; 1-3 patches on the top
+    rate=0.2,                   # fraction of defective parts in the trials (a test mix, ASSUMED, not a process figure)
+)
 SPARE_SLOT = (0, 1)        # overflow cell; it is the one nearest the body, where the arm has the least wrist freedom
 
 # ---------------- custom two-finger parallel gripper on the G1's right wrist ----------------

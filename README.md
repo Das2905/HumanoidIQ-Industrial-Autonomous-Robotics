@@ -7,8 +7,9 @@ scene.
 
 Milestone 1 covers the mechanical design and conventional pick-and-place with known part poses. Phase 4 adds
 cameras: a small trained network finds and identifies each part in the head-camera image, and a second look with the
-wrist camera corrects the position before the grasp. Later phases add defect inspection, learned grasping and
-recovery.
+wrist camera corrects the position before the grasp. Phase 5 adds defect inspection: the same wrist-camera look
+checks each part, and defective parts go to the reject bin. Learned grasping (SAC) and recovery from failures are in
+progress.
 
 > Every number below is either **Calc** (hand calculation from the CAD and catalogue data) or **Sim** (simulation:
 > FEA or MuJoCo). Nothing has been built or measured on hardware.
@@ -89,6 +90,55 @@ The classical baseline (depth blob with hand-written rules on height, length and
 of the time, mostly bolt and shaft. The wrist look cannot repair a wrong type, which is where the trained network
 earns its place. The second look costs 0.84 s per part. Each camera look is given 0.1 s of processing time
 (ASSUMED, not measured).
+
+## Phase 5: defect inspection (Sim)
+
+Each part type has one shape defect, made in the scripted CAD (`cad/build.py` writes them to `cad/step/defects/`),
+and any part can carry corrosion patches:
+
+| Part | Shape defect |
+|---|---|
+| Gear | one tooth broken off at the root |
+| Bearing | top shield missing, balls visible |
+| Shaft | 80 mm instead of 90 mm (wrong cut length) |
+| Bolt | M10 x 40 mixed in with the M10 x 50 |
+| Housing | one mounting hole not drilled |
+| Any part | corrosion: 1-3 rust patches, 4-10 mm |
+
+In the simulation each part body carries its normal mesh and, hidden, its defect mesh and rust patches; `sim/defects.py`
+shows one per part (the short shaft and bolt also get shorter contact shapes).
+
+**Where the robot looks:** the wrist-camera look of phase 4 now uses a pose that puts the camera, not the fingers,
+above the part (`look_pose` in `sim/pick_place.py`). The camera sits 38 mm off the gripper axis; from the old hover
+pose long parts were cut off at the image edge. From the new pose the whole part is in view at about 14 cm, and the
+move from there to the grasp replaces the old one, so it costs no time.
+
+**InspectNet** (`perception/inspect.py`, 1.9 M parameters) classifies a 384 x 384 px window of the wrist image
+(about 110 mm, averaged to 192 x 192), colour plus height above the belt, into ok or one of the five defect labels.
+It is trained on 16,000 synthetic wrist-camera crops, half of them defective, with random lights, colours, camera
+calibration error and depth noise (`tools/make_inspect_data.py`, `tools/train_inspect.py`, 31 min on the M4's GPU).
+A part counts as defective when p(defective) >= 0.071. That threshold was set on the validation set to keep false
+rejects at or below 1 %; a missed defect costs more than a good part thrown away.
+
+On 2000 held-out crops ([offline test](results/inspect_offline.txt)): every defective part caught (1001 of 1001),
+2.1 % of good parts rejected (bolts 7.4 %, mostly called short), the defect named right 99.0 % of the time.
+
+Closed loop, 500 episodes x 5 parts with 20 % defective parts (a test mix, ASSUMED, not a process figure); a good part
+must end in its compartment, a defective part in the reject bin
+([result](results/pick_place_camera_net_defects20.txt)):
+
+| | |
+|---|---|
+| Sorted correctly | 2480 / 2500 = 99.2 % (98.8-99.5) |
+| Defective parts caught and binned | 488 / 488 (99.2-100 %), each defect named right |
+| Good parts rejected | 19 / 2012 = 0.9 % (0.6-1.5) |
+| Other failures | 1 bolt dropped |
+| Cycle time, good part / rejected part | 9.54 s / 8.44 s (median) |
+| Part type from PartNet, defective parts included | 2500 / 2500 correct |
+
+The phase 4 table above was measured with the earlier hover look; the phase 5 run uses the new look pose (final
+position error median 0.9 mm, max 2.9 mm). Inspection sees the top of each part only: a defect on the underside would
+pass.
 
 ## The gripper
 
@@ -189,6 +239,14 @@ uv run python tools/run_trials.py --episodes 500 --perception classical  # class
 #   add --head-only to skip the wrist camera look
 ```
 
+Defect inspection (phase 5):
+
+```sh
+uv run python tools/make_inspect_data.py     # -> data/inspect/inspect.npz, 16,000 crops (about 10 min)
+uv run python tools/train_inspect.py         # -> models/inspectnet.pt, results/inspect_offline.*  (about 30 min)
+uv run python tools/run_trials.py --episodes 500 --perception net --defects 0.2   # (about 22 min)
+```
+
 `models/partnet.pt` is included, so the trials run without retraining.
 
 Change a dimension in `cad/params.py` and rerun the chain. The calc reads the robot data from the simulation scene
@@ -201,9 +259,11 @@ calc also runs without `sim/`.
 cad/params.py      every dimension and design value
 cad/gripper.py     gripper parts (build123d)
 cad/build.py       builds all parts (gripper and workstation), exports STEP and STL, writes the masses
-sim/               MuJoCo scene, G1 setup, IK, cell controller, pick-and-place task, simulated RGB-D cameras
-perception/        PartNet, the classical baseline and the wrist-camera refinement
-models/            trained PartNet weights
+sim/               MuJoCo scene, G1 setup, IK, cell controller, pick-and-place task, simulated RGB-D cameras,
+                   defects (phase 5), fault injection (phase 7, in progress)
+rl/                grasp environment and SAC training (phase 6, in progress)
+perception/        PartNet, the classical baseline, the wrist-camera refinement, InspectNet
+models/            trained PartNet and InspectNet weights
 tools/             calc, FEA, interference check, BOM, drawings, trials, loads, reachability, demo video,
                    vision dataset and training
 docs/              drawings (PDF), BOM, README images

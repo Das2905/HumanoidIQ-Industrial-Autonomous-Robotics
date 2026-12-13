@@ -19,6 +19,9 @@ from sim.g1 import g1_fixed_spec, WRIST_BODY, HAND_MOUNT_X, ARM_CHAIN  # noqa: E
 ASSETS = os.path.join(ROOT, "sim", "assets")
 MM = 0.001
 GRIPPER_JOINTS = ["finger_left_joint", "finger_right_joint"]
+DEFECT_MESH = {"gear": "gear_broken_tooth", "bearing": "bearing_open_shield", "shaft": "shaft_short",
+               "bolt": "bolt_short", "housing": "housing_missing_hole"}                 # phase 5, from cad/build.py
+N_RUST = 3                                    # corrosion patch geoms per part, hidden until sim/defects.py shows them
 PARK = {name: (-0.6 - 0.12 * i, 0.9, 0.05) for i, name in enumerate(P.COMPONENTS)}   # parts wait off the workstation
 
 COLOURS = {"steel": [0.62, 0.64, 0.68, 1], "alu": [0.80, 0.82, 0.86, 1], "dark": [0.18, 0.19, 0.21, 1],
@@ -104,7 +107,12 @@ def add_components(spec, wb):
     for name in P.COMPONENTS:
         b = wb.add_body(name=name, pos=list(PARK[name]))
         b.add_freejoint(name=f"{name}_free")
-        _visual(b, name, rgba[name], density=dens[name])
+        _visual(b, name, rgba[name], density=dens[name]).name = f"{name}_vis"
+        # defective look (phase 5): same body, the defect mesh and corrosion patches; alpha 0 = not rendered
+        _visual(b, DEFECT_MESH[name], rgba[name][:3] + [0.0]).name = f"{name}_defect_vis"
+        for k in range(N_RUST):
+            b.add_geom(name=f"{name}_rust{k}", type=mujoco.mjtGeom.mjGEOM_ELLIPSOID, size=[0.003, 0.003, 0.0006],
+                       rgba=[0.45, 0.22, 0.08, 0.0], contype=0, conaffinity=0, density=0, group=2, material="rust")
         kw = dict(type=mujoco.mjtGeom.mjGEOM_CYLINDER, density=0, group=3, rgba=[0.5, 0.5, 0.5, 1],
                   friction=[0.6, 0.005, 0.0005], condim=6)   # sliding, torsional, rolling (steel on belt or tray)
         if name == "gear":
@@ -133,11 +141,12 @@ def _gripper_masses():
         return json.load(f)
 
 
-def add_gripper(spec):
-    g = P.GRIPPER; wrist = spec.body(WRIST_BODY)
+def add_gripper(spec, parent=None, pos=(HAND_MOUNT_X, 0, 0), quat=(1, 0, 0, 0)):
+    """The custom gripper, on the G1's right wrist (default) or on another body (phase 6: a floating base)."""
+    g = P.GRIPPER; wrist = spec.body(WRIST_BODY) if parent is None else parent
     palm_len, palm_w, palm_h = (v * MM for v in g["palm"])
     mp = _gripper_masses()
-    gb = wrist.add_body(name="gripper", pos=[HAND_MOUNT_X, 0, 0])
+    gb = wrist.add_body(name="gripper", pos=list(pos), quat=list(quat))
     gb.mass = mp["static"]["mass_kg"]; gb.ipos = mp["static"]["com_m"]
     gb.inertia = [6e-4, 4e-4, 6e-4]                                         # box estimate, 124 x 56 x 55 mm
     gb.explicitinertial = True
@@ -178,6 +187,8 @@ def add_gripper(spec):
                       ctrlrange=[-0.01, q_hi], ctrllimited=1,
                       forcerange=[-2 * g["max_force_n"], 2 * g["max_force_n"]], forcelimited=1)
     spec.add_exclude(bodyname1="finger_left", bodyname2="finger_right")
+    if parent is not None:
+        return gb
     spec.add_exclude(bodyname1="right_wrist_roll_link", bodyname2="right_wrist_yaw_link")   # Menagerie meshes overlap
     for b in ("finger_left", "finger_right", "gripper"):                    # gripper against its own wrist links
         spec.add_exclude(bodyname1=b, bodyname2="right_wrist_pitch_link")
@@ -185,7 +196,7 @@ def add_gripper(spec):
 
 
 # ------------------------------------------------------------------ environment
-def add_environment(spec):
+def add_environment(spec, head_cam=True):
     spec.option.timestep = 0.002
     spec.option.cone = mujoco.mjtCone.mjCONE_ELLIPTIC
     spec.option.impratio = 10
@@ -205,7 +216,8 @@ def add_environment(spec):
     wb.add_camera(name="overview", pos=[1.55, -0.75, 1.55], xyaxes=[0.45, 0.89, 0, -0.45, 0.23, 0.86], fovy=50)
     wb.add_camera(name="front", pos=[1.35, 0.12, 1.25], xyaxes=[-0.09, 1, 0, -0.55, -0.05, 0.83], fovy=50)
     # head RGB-D camera (the G1 carries a depth camera in its head; placed on the torso, looking at the workspace)
-    spec.body("torso_link").add_camera(name="head_cam", pos=[0.06, 0, 0.45], xyaxes=[0, -1, 0, 0.8, 0, 0.6], fovy=42.5)
+    if head_cam:
+        spec.body("torso_link").add_camera(name="head_cam", pos=[0.06, 0, 0.45], xyaxes=[0, -1, 0, 0.8, 0, 0.6], fovy=42.5)
 
 
 def build_spec():
@@ -219,6 +231,9 @@ def build_spec():
     for name in P.COMPONENTS:                                               # exact volume: bores stay empty
         _mesh(spec, name)
         spec.mesh(name).inertia = mujoco.mjtMeshInertia.mjMESH_INERTIA_EXACT
+    for name in DEFECT_MESH.values():                                       # visual only (no mass)
+        _mesh(spec, name)
+    spec.add_material(name="rust", specular=0.02, shininess=0.0, reflectance=0.0)   # matte corrosion patches
     add_environment(spec)
     wb = spec.worldbody
     add_conveyor(spec, wb); add_rack(spec, wb); add_inspection(spec, wb); add_bin(spec, wb)

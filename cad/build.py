@@ -15,7 +15,7 @@ origin at the floor under their centre, z up.
     uv run python cad/build.py
 """
 import json, math, os, sys
-from build123d import (Box, Cylinder, Polygon, RegularPolygon, Pos, Rot, Compound, extrude, chamfer, export_step,
+from build123d import (Box, Cylinder, Polygon, RegularPolygon, Pos, Rot, Compound, Sphere, extrude, chamfer, export_step,
                        export_stl, Align)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -70,6 +70,55 @@ def housing():
     for sx in (-1, 1):                                                      # two M6 mounting holes
         body = body - Pos(sx * (x / 2 - 8), 0, 0) * Cylinder(3.3, z + 2, align=C)
     return body
+
+
+# ---------------------------------------------------------------- defective variants (phase 5 inspection)
+def gear_broken_tooth():
+    """One tooth broken off, a stub left above the root circle."""
+    g = P.GEAR; m, z = g["module"], g["teeth"]
+    r_cut = m * (z / 2 - 1.25) + P.DEFECTS["tooth_stub"]                   # tooth k = 0 is centred on the +x axis
+    cutter = Pos(r_cut + 5, 0, 0) * Box(10, 6.0, g["width"] + 2)            # 6 mm: the tooth, not its neighbours
+    return gear() - cutter
+
+
+def bearing_open_shield():
+    """Top shield missing: the balls and the bottom shield show."""
+    b = P.BEARING; w = b["width"]; d = P.DEFECTS
+    outer = Cylinder(b["od"] / 2, w, align=C) - Cylinder(b["od"] / 2 - 4.5, w + 2, align=C)
+    inner = Cylinder(b["id"] / 2 + 4.5, w, align=C) - Cylinder(b["id"] / 2, w + 2, align=C)
+    shield = Pos(0, 0, -w / 2 + 1.5) * (Cylinder(b["od"] / 2 - 4.5, 1.0, align=C) - Cylinder(b["id"] / 2 + 4.5, 2, align=C))
+    r_p = (b["od"] + b["id"]) / 4
+    balls = [Pos(r_p * math.cos(2 * math.pi * k / d["balls"]), r_p * math.sin(2 * math.pi * k / d["balls"]), 0)
+             * Sphere(d["ball_d"] / 2) for k in range(d["balls"])]
+    part = outer + inner + shield
+    for ball in balls:
+        part = part + ball
+    return part
+
+
+def shaft_short():
+    s = P.SHAFT
+    body = Rot(0, 90, 0) * Cylinder(s["d"] / 2, P.DEFECTS["short_shaft"], align=C)
+    return chamfer(body.edges(), s["chamfer"])
+
+
+def bolt_short():
+    b = P.BOLT; L = P.DEFECTS["short_bolt"]
+    head_r = b["head_af"] / 2 / math.cos(math.radians(30))
+    head = Rot(0, 90, 0) * extrude(RegularPolygon(head_r, 6), amount=b["head_h"])
+    shank = Pos(b["head_h"], 0, 0) * Rot(0, 90, 0) * Cylinder(b["d"] / 2, L, align=MIN)
+    return Pos(-(b["head_h"] + L) / 2, 0, 0) * (head + shank)
+
+
+def housing_missing_hole():
+    """One of the two M6 mounting holes not drilled."""
+    h = P.HOUSING; x, y, z = h["size"]
+    body = Box(x, y, z) - Cylinder(h["bore"] / 2, z + 2, align=C)
+    return body - Pos(-(x / 2 - 8), 0, 0) * Cylinder(3.3, z + 2, align=C)
+
+
+DEFECT_PARTS = {"gear_broken_tooth": gear_broken_tooth, "bearing_open_shield": bearing_open_shield,
+                "shaft_short": shaft_short, "bolt_short": bolt_short, "housing_missing_hole": housing_missing_hole}
 
 
 # ---------------------------------------------------------------- stations
@@ -172,6 +221,13 @@ def main():
         export_stl(part, os.path.join(STL_DIR, f"{name}.stl"), tolerance=0.05 if name in P.COMPONENTS else 0.2)
         bb = part.bounding_box()
         print(f"{name:13s} {bb.size.X:7.1f} x {bb.size.Y:7.1f} x {bb.size.Z:7.1f} mm  volume {part.volume / 1e3:9.1f} cm^3")
+    os.makedirs(os.path.join(STEP_DIR, "defects"), exist_ok=True)
+    for name, fn in DEFECT_PARTS.items():                                   # meshes for the inspection phase
+        part = fn()
+        export_step(part, os.path.join(STEP_DIR, "defects", f"{name}.step"))
+        export_stl(part, os.path.join(STL_DIR, f"{name}.stl"), tolerance=0.05)
+        bb = part.bounding_box()
+        print(f"{name:21s} {bb.size.X:6.1f} x {bb.size.Y:6.1f} x {bb.size.Z:6.1f} mm  volume {part.volume / 1e3:7.1f} cm^3")
     assembly = Compound(children=[Pos(x, y, 0) * built[n] for n, (x, y) in STATION_POS.items()])
     export_step(assembly, os.path.join(STEP_DIR, "workstation_assembly.step"))
     gripper_outputs()

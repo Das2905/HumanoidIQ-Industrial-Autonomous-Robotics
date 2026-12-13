@@ -18,6 +18,7 @@ from cad import params as P
 from sim.scene import build, reset, GRIPPER_JOINTS
 from sim.g1 import ARM_CHAIN
 from sim.ik import ArmIK
+from sim.defects import Defects
 
 CTRL_DT = 0.02
 FINGER_SPEED = P.GRIPPER["finger_speed"] / 1000   # m/s per finger (the gripper's set closing/opening speed)
@@ -55,11 +56,13 @@ class Cell:
         self.random_seeds = [rng.uniform(self.ik.lo, self.ik.hi) * np.r_[0.3, 0.3, 0.3, [0.8] * 7] for _ in range(8)]
         self.q_ready = None
         self.frame_cb = None
+        self.defects = Defects(m)                                           # phase 5: defective look per part
         self.reset()
 
     # ------------------------------------------------------------ state
     def reset(self):
         """Standing pose, parts parked; the right arm in its ready posture once that is known (see start_episode)."""
+        self.defects.clear()
         reset(self.m, self.d)
         self.t = 0.0
         self.q_stand = self.d.qpos[self.chain_qadr].copy()                  # standing posture (Menagerie keyframe)

@@ -172,9 +172,12 @@ class WristRefiner:
         self.cam = WristCamera(cell.m)
         self.cam.calib_error(rng)
 
+    last = None                                                              # (rgb, points, camera) of the last look
+
     def refine(self, cell, rng, est):
-        _, depth = self.cam.capture(cell.d, rng)
+        rgb, depth = self.cam.capture(cell.d, rng)
         pts = self.cam.points(cell.d, depth)
+        self.last = (rgb, pts, self.cam)                                     # the inspection reuses this capture
         h = pts[..., 2] - P.SURFACE_Z
         near = np.hypot(pts[..., 0] - est["pos"][0], pts[..., 1] - est["pos"][1]) < 0.06
         on_belt = np.abs(pts[..., 0] - P.CONV["centre_x"]) < cell.belt_half_w - 0.008
