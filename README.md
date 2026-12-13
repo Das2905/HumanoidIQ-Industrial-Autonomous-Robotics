@@ -5,8 +5,10 @@ two-finger parallel gripper designed for its right wrist. The design is fully sc
 CAD, the calculations, the FEA, the interference check, the bill of materials, the 2D drawings and the simulation
 scene.
 
-This is milestone 1 of HumanoidIQ: the mechanical design and conventional pick-and-place with known part poses.
-Later milestones add camera-based part detection, defect inspection and learned recovery.
+Milestone 1 covers the mechanical design and conventional pick-and-place with known part poses. Phase 4 adds
+cameras: a small trained network finds and identifies each part in the head-camera image, and a second look with the
+wrist camera corrects the position before the grasp. Later phases add defect inspection, learned grasping and
+recovery.
 
 > Every number below is either **Calc** (hand calculation from the CAD and catalogue data) or **Sim** (simulation:
 > FEA or MuJoCo). Nothing has been built or measured on hardware.
@@ -34,8 +36,59 @@ How it works: the legs are fixed (pelvis welded at standing height), and the rob
 right arm (7 joints). A light barrier stops the belt, then grasp planning picks the finger angle and height and
 checks the inverse kinematics for collisions. The arm makes straight-line moves above, down, close, lift, over the
 compartment, down, open. The gripper closes until it reaches 40 N, the force limit. Joint servos are position
-actuators with velocity feed-forward. The 100 % rate is for ground-truth poses; camera-based poses come in the next
-milestone.
+actuators with velocity feed-forward. The 100 % rate is for ground-truth poses; with cameras see below.
+
+## Phase 4: finding the parts with cameras (Sim)
+
+The robot no longer gets part poses from the simulator. It sees them with two simulated RGB-D cameras:
+
+| Camera | Model | Resolution, field of view | Depth noise (1 sigma) | Calibration error (1 sigma) |
+|---|---|---|---|---|
+| Head | D435-like | 1280 x 720, 42.5 deg vertical | 2 mm at 1 m, grows with distance squared | 1 mm, 0.25 deg |
+| Wrist | D405-like | 640 x 480, 58 deg vertical | 20 mm at 1 m (about 1 mm at 0.2 m) | 0.5 mm, 0.25 deg |
+
+Every robot in the trials draws its own calibration error, as a real robot would have.
+
+**PartNet** is a small PyTorch network (1.08 M parameters). It takes a 128 x 128 crop of the head image around the belt
+stop, as colour plus height above the belt. It returns the part type, the centre (heatmap) and the heading. It is
+trained only on synthetic images rendered in MuJoCo (`tools/make_vision_data.py`, 12,000 images) with random lights,
+part and belt colours, robot posture, calibration error and depth noise. Training takes 15 min on an M4 MacBook Air
+(`tools/train_vision.py`).
+
+On 1000 held-out images ([offline test](results/vision_offline.txt)):
+
+| | |
+|---|---|
+| Part type correct | 100 % (no confusions between the 5 types) |
+| Centre error on the belt | median 3.9 mm, 95th percentile 8.4 mm |
+| ...of that, the head camera's calibration alone | median 3.95 mm, 95th percentile 8.5 mm |
+| Heading error, long parts | median 0.9 deg, 95th percentile 2.5 deg |
+
+The network is as accurate as the head camera's calibration allows. Some 6-10 mm errors are larger than the finger
+clearance, so a finger can land in the bore of a bearing or gear. The fix is a **second look with the wrist camera**
+from the hover pose above the part. It measures the footprint from depth and corrects the position (and the heading
+of long parts) before the descent. For long parts one end can fall outside the wrist image, so the refiner trusts the
+end in view and adds half the CAD length.
+
+Closed loop, 500 episodes x 5 parts = 2500 attempts each, judged against the true compartment:
+
+| Part poses from | Parts placed | Position error before the grasp, median / max | Placement error, median | Cycle time, median |
+|---|---|---|---|---|
+| Simulator (ground truth) | 100 % (99.8-100) | 0 | 0.9 mm | 8.60 s |
+| **PartNet + wrist camera** | **100 % (99.8-100)** | 1.0 / 3.3 mm | 1.6 mm | 9.54 s |
+| PartNet, head camera only | 99.4 % (99.0-99.6) | 4.2 / 12.7 mm | 2.9 mm | 8.70 s |
+| Classical depth rules + wrist camera | 94.3 % (93.3-95.2) | 1.0 / 105.6 mm | 1.6 mm | 9.54 s |
+| Classical depth rules, head camera only | 93.5 % (92.5-94.4) | 4.0 / 105.6 mm | 2.5 mm | 8.70 s |
+
+Results: [PartNet + wrist](results/pick_place_camera_net.txt),
+[PartNet head only](results/pick_place_camera_net_head_only.txt),
+[classical + wrist](results/pick_place_camera_classical.txt),
+[classical head only](results/pick_place_camera_classical_head_only.txt). Ranges are 95 % Wilson intervals.
+
+The classical baseline (depth blob with hand-written rules on height, length and bore area) names the wrong part 4.4 %
+of the time, mostly bolt and shaft. The wrist look cannot repair a wrong type, which is where the trained network
+earns its place. The second look costs 0.84 s per part. Each camera look is given 0.1 s of processing time
+(ASSUMED, not measured).
 
 ## The gripper
 
@@ -126,6 +179,18 @@ uv run python tools/reachability.py               # -> results/reachability.*
 uv run python tools/make_demo.py                  # -> out/demo_milestone1.mp4
 ```
 
+Cameras and PartNet (phase 4):
+
+```sh
+uv run python tools/make_vision_data.py                      # -> data/vision/parts.npz, 12,000 images (about 4 min, 114 MB)
+uv run python tools/train_vision.py                          # -> models/partnet.pt, results/vision_offline.*  (about 15 min)
+uv run python tools/run_trials.py --episodes 500 --perception net        # PartNet + wrist camera (about 20 min)
+uv run python tools/run_trials.py --episodes 500 --perception classical  # classical baseline + wrist camera
+#   add --head-only to skip the wrist camera look
+```
+
+`models/partnet.pt` is included, so the trials run without retraining.
+
 Change a dimension in `cad/params.py` and rerun the chain. The calc reads the robot data from the simulation scene
 and the measured loads and trial results from `results/`. `results/calc_inputs.json` holds the robot data, so the
 calc also runs without `sim/`.
@@ -136,10 +201,13 @@ calc also runs without `sim/`.
 cad/params.py      every dimension and design value
 cad/gripper.py     gripper parts (build123d)
 cad/build.py       builds all parts (gripper and workstation), exports STEP and STL, writes the masses
-sim/               MuJoCo scene, G1 setup, IK, cell controller, pick-and-place task
-tools/             calc, FEA, interference check, BOM, drawings, trials, loads, reachability, demo video
+sim/               MuJoCo scene, G1 setup, IK, cell controller, pick-and-place task, simulated RGB-D cameras
+perception/        PartNet, the classical baseline and the wrist-camera refinement
+models/            trained PartNet weights
+tools/             calc, FEA, interference check, BOM, drawings, trials, loads, reachability, demo video,
+                   vision dataset and training
 docs/              drawings (PDF), BOM, README images
-results/           calc report, FEA, interference, trials, simulation loads, reachability
+results/           calc report, FEA, interference, trials, simulation loads, reachability, vision results
 thirdparty/        Unitree G1 model from MuJoCo Menagerie (g1.xml and its meshes only)
 ```
 

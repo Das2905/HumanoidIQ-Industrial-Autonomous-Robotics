@@ -24,6 +24,7 @@ PAD_HALF = P.GRIPPER["pad_len"] / 2000
 MIN_TCP_Z = P.SURFACE_Z + PAD_HALF + 0.002      # pads stay 2 mm above the belt or the rack floor
 MAX_OPEN = P.GRIPPER["max_opening"] / 1000
 TRANSFER_S = 1.6                    # s for the loaded straight-line transfer from the belt to the rack
+PERCEPTION_S = 0.1                  # s for one RGB-D frame and the estimate on the robot's computer (ASSUMED)
 SETTLE = 0.25                       # s for the joint servos to settle before the fingers close or open
 
 
@@ -41,12 +42,17 @@ def spawn_on_belt(cell, name, rng):
     return x, y, yaw
 
 
-def choose_grasp(cell, name, pose_noise, rng):
-    """TCP position and finger angle for a top-down grasp, chosen among symmetric candidates by IK cost."""
-    pos, rot = cell.part_pose(name)
-    g = GEOM[name]
+def choose_grasp(cell, name, pose_noise, rng, est=None):
+    """TCP position and finger angle for a top-down grasp, chosen among symmetric candidates by IK cost. The part
+    pose is the simulator's (milestone 1) or, with `est`, the camera estimate (class, centre, heading)."""
+    if est is None:
+        pos, rot = cell.part_pose(name)
+        g = GEOM[name]
+        yaw = rot.as_euler("ZYX")[0]                                    # heading (intrinsic z-y-x)
+    else:
+        pos, yaw, g = np.asarray(est["pos"], float), est["yaw"], GEOM[est["name"]]
+        rot = R.from_euler("z", yaw)
     grasp = pos + rot.apply(g["grasp"])
-    yaw = rot.as_euler("ZYX")[0]                                        # heading (intrinsic z-y-x)
     if pose_noise:
         grasp[:2] += rng.normal(0, pose_noise[0], 2); yaw += rng.normal(0, pose_noise[1])
     if g["axis"] == "any":
@@ -124,11 +130,14 @@ def start_episode(cell):
     return True
 
 
-def pick_and_place(cell, name, rng, pose_noise=None, slot=None):
-    """One part from the belt to its compartment. Returns a result dict."""
+def pick_and_place(cell, name, rng, pose_noise=None, slot=None, estimator=None):
+    """One part from the belt to its compartment. Returns a result dict. With `estimator` (perception/estimator.py)
+    the robot knows only what the camera tells it: the class picks the compartment and the gripper settings, the
+    centre and heading pick the grasp. The outcome is always judged against the part's true compartment."""
     res = dict(part=name, result=None, place_err_mm=None, grip_width_mm=None, t_start=round(cell.t, 2))
     col, row = P.RACK_SLOT[name] if slot is None else slot
-    sx, sy = P.rack_slot_xy(col, row)
+    sx_true, sy_true = P.rack_slot_xy(col, row)
+    sx, sy = sx_true, sy_true
     g = GEOM[name]
 
     spawn_on_belt(cell, name, rng)
@@ -139,14 +148,42 @@ def pick_and_place(cell, name, rng, pose_noise=None, slot=None):
     cell.on_belt.discard(name)
     t_pick = cell.t
 
+    est = None
+    if estimator is not None:
+        cell.phase = "perception: head camera"
+        cell.wait(PERCEPTION_S)                                             # exposure, transfer, inference
+        rng_e = getattr(estimator, "rng", rng)                                # own noise stream if it has one
+        est = estimator.estimate(cell, rng_e, name)
+        if est is None:
+            res["result"] = "not_detected"; return res
+        res["seen_as"] = est["name"]
+        p_true, _ = cell.part_pose(name)
+        res["est_err_mm"] = res["head_err_mm"] = round(float(np.hypot(*(np.asarray(est["pos"][:2]) - p_true[:2]))) * 1000, 1)
+        g = GEOM[est["name"]]                                               # the robot's belief from here on
+        if slot is None:
+            sx, sy = P.rack_slot_xy(*P.RACK_SLOT[est["name"]])
     cell.phase = "plan grasp: collision-checked IK"
-    plan = choose_grasp(cell, name, pose_noise, rng)
+    plan = choose_grasp(cell, name, pose_noise, rng, est)
     if plan is None:
         res["result"] = "ik_fail_pick"; return res
     tcp, ang, mat, q_hover, descent = plan
     cell.phase = "approach"
     cell.set_gripper(min(g["width"] + 0.03, MAX_OPEN), 0.0)
     cell.move_joint(q_hover, 1.0)                                           # empty hand: joint space at hover height
+    refiner = getattr(estimator, "refiner", None)
+    if est is not None and refiner is not None:                             # second look, wrist camera, ~12 cm
+        cell.wait(SETTLE)
+        cell.phase = "perception: wrist camera"
+        cell.wait(PERCEPTION_S)
+        est2 = refiner.refine(cell, rng_e, est)
+        plan2 = None if est2 is None else choose_grasp(cell, name, None, rng, est2)
+        if plan2 is not None:
+            est, plan = est2, plan2
+            tcp, ang, mat, q_hover, descent = plan
+            p_true, _ = cell.part_pose(name)
+            res["est_err_mm"] = round(float(np.hypot(*(np.asarray(est["pos"][:2]) - p_true[:2]))) * 1000, 1)
+            cell.phase = "approach"
+            cell.move_joint(q_hover, 0.5)
     cell.follow(descent)                                                    # approach and retreat in straight lines
     cell.wait(SETTLE)
     cell.phase = "grasp: 40 N per jaw, force-limited"
@@ -167,8 +204,11 @@ def pick_and_place(cell, name, rng, pose_noise=None, slot=None):
             and cell.finger_opening() > 0.5 * g["width"])                    # rose with the hand, fingers not shut
     if not held:
         res["result"] = "dropped"; go_ready(cell); return res
-    off = m_tcp.T @ (p_part - p_tcp)                                        # part centre in the gripper frame
-
+    if est is None:
+        off = m_tcp.T @ (p_part - p_tcp)                                    # part centre in the gripper frame
+    else:                                                                   # from the estimate: the fingers centre
+        off = mat.T @ (np.asarray(est["pos"], float) - tcp)                 # the part across the jaws (gripper y)
+        off[1] = 0.0
     # finger angle over the slot: long parts must lie along a compartment axis. With the part in the hand the
     # transfer is a straight line at hover height (no joint-space swing), planned in full before it starts.
     if g["axis"] == "any":
@@ -212,11 +252,11 @@ def pick_and_place(cell, name, rng, pose_noise=None, slot=None):
     p_part, _ = cell.part_pose(name)
     v = cell.d.qvel[cell.part_vadr[name]:cell.part_vadr[name] + 3]
     inner = P.RACK["cell"] / 2000
-    res["place_err_mm"] = round(float(np.hypot(p_part[0] - sx, p_part[1] - sy)) * 1000, 1)
+    res["place_err_mm"] = round(float(np.hypot(p_part[0] - sx_true, p_part[1] - sy_true)) * 1000, 1)
     res["cycle_s"] = round(cell.t - t_pick, 2)
     if np.linalg.norm(v) > 0.02:
         res["result"] = "not_settled"
-    elif abs(p_part[0] - sx) < inner and abs(p_part[1] - sy) < inner and p_part[2] < P.SURFACE_Z + 0.05:
+    elif abs(p_part[0] - sx_true) < inner and abs(p_part[1] - sy_true) < inner and p_part[2] < P.SURFACE_Z + 0.05:
         res["result"] = "placed"
     elif p_part[2] < P.SURFACE_Z - 0.1:
         res["result"] = "dropped"
@@ -233,13 +273,13 @@ def clear_part(cell, name):
     cell.place_part(name, PARK[name], 0.0)
 
 
-def run_episode(cell, rng, pose_noise=None, order=None):
+def run_episode(cell, rng, pose_noise=None, order=None, estimator=None):
     """Reset, then every component once in a random order. Returns the list of per-part results."""
     start_episode(cell)
     order = list(order) if order is not None else list(rng.permutation(P.COMPONENTS))
     results = []
     for n in order:
-        r = pick_and_place(cell, n, rng, pose_noise)
+        r = pick_and_place(cell, n, rng, pose_noise, estimator=estimator)
         if r["result"] not in ("placed", "wrong_slot"):
             clear_part(cell, n)
         r["part"] = str(r["part"])

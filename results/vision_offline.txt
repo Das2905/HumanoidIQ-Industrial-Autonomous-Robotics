@@ -1,0 +1,20 @@
+PartNet on held-out synthetic head-camera images (Sim): 1000 test images, model from epoch 37 of 40, 1,076,968 parameters, trained in 907 s on mps
+
+class accuracy 100.0 %
+centre error on the belt plane (incl. camera calibration error): median 3.93 mm, 95th percentile 8.41 mm, max 12.6 mm
+  of which camera calibration alone (true pixel, nominal camera pose): median 3.95 mm, 95th percentile 8.47 mm
+heading error, long parts (modulo 180 deg): median 0.86 deg, 95th percentile 2.51 deg, max 5.9 deg
+
+part        n  acc %  mm med  mm p95  deg med  deg p95
+gear      175  100.0    4.09    8.51      nan      nan
+bearing   218  100.0    3.85    8.27      nan      nan
+shaft     217  100.0    3.77    8.52     0.81     2.18
+bolt      199  100.0    4.28    8.34     0.85     2.85
+housing   191  100.0    3.87    7.71     0.98     2.55
+
+confusion (rows true, columns predicted): gear bearing shaft bolt housing
+gear       175     0     0     0     0
+bearing      0   218     0     0     0
+shaft        0     0   217     0     0
+bolt         0     0     0   199     0
+housing      0     0     0     0   191

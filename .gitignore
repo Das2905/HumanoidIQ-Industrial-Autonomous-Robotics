@@ -27,3 +27,5 @@ thirdparty/unitree_g1/assets/right_hand_thumb_0_link.STL
 thirdparty/unitree_g1/assets/right_hand_thumb_1_link.STL
 thirdparty/unitree_g1/assets/right_hand_thumb_2_link.STL
 sim/recorder.py
+data/
+MUJOCO_LOG.TXT

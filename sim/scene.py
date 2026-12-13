@@ -146,7 +146,7 @@ def add_gripper(spec):
     _box(gb, "palm_col", (g["flange_t"] * MM + palm_len / 2, 0, 0), (palm_len / 2, palm_w / 2, palm_h / 2))
     gb.add_site(name="tcp", pos=[P.tcp_offset_m(), 0, 0], size=[0.006, 0, 0], rgba=[1, 0.3, 0.1, 1], group=2)
     gb.add_camera(name="wrist_cam", pos=[g["flange_t"] * MM + palm_len, 0, palm_h / 2 + 0.01],
-                  xyaxes=[0, -1, 0, 0, 0, 1], fovy=70)      # looks along the gripper axis (for the vision phase)
+                  xyaxes=[0, -1, 0, 0, 0, 1], fovy=58)      # looks along the gripper axis: close-range RGB-D (D405 class)
 
     # jaw bodies sit at the gripper origin; their meshes are modelled in the gripper frame with the pad face at y = 0,
     # and the slide joint value is the pad's distance from the centre plane (half the opening)
@@ -205,7 +205,7 @@ def add_environment(spec):
     wb.add_camera(name="overview", pos=[1.55, -0.75, 1.55], xyaxes=[0.45, 0.89, 0, -0.45, 0.23, 0.86], fovy=50)
     wb.add_camera(name="front", pos=[1.35, 0.12, 1.25], xyaxes=[-0.09, 1, 0, -0.55, -0.05, 0.83], fovy=50)
     # head RGB-D camera (the G1 carries a depth camera in its head; placed on the torso, looking at the workspace)
-    spec.body("torso_link").add_camera(name="head_cam", pos=[0.06, 0, 0.45], xyaxes=[0, -1, 0, 0.8, 0, 0.6], fovy=70)
+    spec.body("torso_link").add_camera(name="head_cam", pos=[0.06, 0, 0.45], xyaxes=[0, -1, 0, 0.8, 0, 0.6], fovy=42.5)
 
 
 def build_spec():
