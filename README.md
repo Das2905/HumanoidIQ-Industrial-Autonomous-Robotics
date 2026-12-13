@@ -104,3 +104,8 @@ tools/             calc, FEA, interference check, BOM, drawings
 docs/              drawings (PDF) and BOM
 results/           calc report, FEA, interference result, saved simulation inputs
 ```
+
+## License
+
+MIT, see [LICENSE](LICENSE). Catalogue data of bought parts (HIWIN, maxon) belongs to their makers and is cited, not
+redistributed.
