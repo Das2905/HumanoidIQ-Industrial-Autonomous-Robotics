@@ -425,17 +425,18 @@ def pick_and_place(cell, name, rng, pose_noise=None, slot=None, estimator=None):
         if attempt > 0:                                                     # plan with the fingers as narrow as they
             cell.set_gripper(min(g["width"] + 0.012, MAX_OPEN), 0.3)        # may open (grasp_opening)
         plan = choose_grasp(cell, name, pose_noise, rng, est)
+        lost = False
         for _ in range(3 if attempt > 0 and est is not None and est["name"] == "shaft" else 0):
             if plan is not None or not roll_away(cell, refiner, rng_e, est, res):   # shaft at a guide: roll it away
                 break
             go_ready(cell)
             est = relocate(cell, estimator, rng_e, name, first_name)
             if est is None:
-                break
+                lost = True; break
             est = dict(est, name=first_name)
             plan = choose_grasp(cell, name, pose_noise, rng, est)
-        if est is None:
-            failure = "lost"; break
+        if lost:                                                            # (est is None also means: poses from
+            failure = "lost"; break                                         # the simulator, no camera)
         if plan is None:
             if res.get("rolled"):
                 failure = "at_guide"; continue
