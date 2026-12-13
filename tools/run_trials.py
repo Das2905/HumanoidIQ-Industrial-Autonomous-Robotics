@@ -1,0 +1,93 @@
+"""Measured pick-and-place success rates (Sim): N seeded episodes, each with every component once in random order,
+random belt position (+-35 mm across the belt, 0.22-0.40 m along it) and random yaw.
+
+    uv run python tools/run_trials.py                      # 100 episodes, ground-truth part poses
+    uv run python tools/run_trials.py --noise 2,2          # with a perception-like pose error: 2 mm, 2 deg (1 sigma)
+
+Writes results/pick_place_<tag>.csv (one row per attempt) and results/pick_place_<tag>.txt (summary).
+"""
+import argparse, csv, os, sys, time
+from collections import Counter, defaultdict
+from multiprocessing import Pool
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+_cell = None
+
+
+def _episode(args):
+    seed, noise = args
+    global _cell
+    from sim.cell import Cell
+    from sim.pick_place import run_episode
+    if _cell is None:
+        _cell = Cell()
+    rng = np.random.default_rng(seed)
+    pose_noise = None if noise is None else (noise[0] / 1000.0, np.radians(noise[1]))
+    rows = run_episode(_cell, rng, pose_noise)
+    for r in rows:
+        r["seed"] = seed
+    return rows
+
+
+def wilson(k, n, z=1.96):
+    if n == 0:
+        return (0.0, 0.0)
+    p = k / n; d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d; h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return (max(0.0, c - h), min(1.0, c + h))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--episodes", type=int, default=100)
+    ap.add_argument("--noise", type=str, default=None, help="pose error sigma 'mm,deg'")
+    ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
+    a = ap.parse_args()
+    noise = None if a.noise is None else tuple(float(v) for v in a.noise.split(","))
+    tag = "ground_truth" if noise is None else f"noise_{noise[0]:g}mm_{noise[1]:g}deg"
+    t0 = time.time()
+    with Pool(a.workers) as pool:
+        rows = [r for ep in pool.map(_episode, [(s, noise) for s in range(a.episodes)]) for r in ep]
+    wall = time.time() - t0
+
+    os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
+    fields = ["seed", "part", "result", "place_err_mm", "grip_width_mm", "cycle_s", "t_start"]
+    with open(os.path.join(ROOT, "results", f"pick_place_{tag}.csv"), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore"); w.writeheader(); w.writerows(rows)
+
+    by_part = defaultdict(list)
+    for r in rows:
+        by_part[r["part"]].append(r)
+    ok = [r for r in rows if r["result"] == "placed"]
+    lines = [f"HumanoidIQ milestone 1: conventional pick-and-place, conveyor -> rack (Sim)",
+             f"{a.episodes} episodes x 5 parts = {len(rows)} attempts; part poses: "
+             + ("simulator ground truth" if noise is None else f"ground truth + Gaussian error {noise[0]:g} mm / {noise[1]:g} deg (1 sigma)"),
+             f"success = the part rests inside its own compartment; 95 % intervals are Wilson score intervals",
+             "", f"{'part':10s} {'success':>8s} {'95 % CI':>16s}  failures"]
+    for p in sorted(by_part):
+        rs = by_part[p]; k = sum(r["result"] == "placed" for r in rs); lo, hi = wilson(k, len(rs))
+        fails = Counter(r["result"] for r in rs if r["result"] != "placed")
+        lines.append(f"{p:10s} {k:3d}/{len(rs):<4d} {100 * lo:6.1f}-{100 * hi:5.1f} %  {dict(fails) or '-'}")
+    k = len(ok); lo, hi = wilson(k, len(rows))
+    lines.append(f"{'all':10s} {k:3d}/{len(rows):<4d} {100 * lo:6.1f}-{100 * hi:5.1f} %  "
+                 f"{dict(Counter(r['result'] for r in rows if r['result'] != 'placed')) or '-'}")
+    lines.append(f"overall success rate {100 * k / len(rows):.1f} %")
+    if ok:
+        e = np.array([r["place_err_mm"] for r in ok]); c = np.array([r["cycle_s"] for r in ok])
+        lines += ["", f"placement error (part centre to compartment centre), placed parts: median {np.median(e):.1f} mm, "
+                      f"95th percentile {np.percentile(e, 95):.1f} mm, max {e.max():.1f} mm",
+                  f"robot cycle time (belt stopped -> back at ready), placed parts: median {np.median(c):.2f} s, "
+                  f"max {c.max():.2f} s (excludes belt travel)"]
+    lines.append(f"\nsimulated in {wall:.0f} s wall time on {a.workers} processes")
+    txt = "\n".join(lines)
+    with open(os.path.join(ROOT, "results", f"pick_place_{tag}.txt"), "w") as f:
+        f.write(txt + "\n")
+    print(txt)
+
+
+if __name__ == "__main__":
+    main()

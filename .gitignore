@@ -5,3 +5,25 @@ out/
 cad/step/
 sim/assets/
 sim/scene.xml
+
+# Menagerie files the sim does not load (kept locally, not vendored)
+thirdparty/unitree_g1/*.png
+thirdparty/unitree_g1/g1_*.xml
+thirdparty/unitree_g1/scene*.xml
+thirdparty/unitree_g1/assets/left_hand_index_0_link.STL
+thirdparty/unitree_g1/assets/left_hand_index_1_link.STL
+thirdparty/unitree_g1/assets/left_hand_middle_0_link.STL
+thirdparty/unitree_g1/assets/left_hand_middle_1_link.STL
+thirdparty/unitree_g1/assets/left_hand_palm_link.STL
+thirdparty/unitree_g1/assets/left_hand_thumb_0_link.STL
+thirdparty/unitree_g1/assets/left_hand_thumb_1_link.STL
+thirdparty/unitree_g1/assets/left_hand_thumb_2_link.STL
+thirdparty/unitree_g1/assets/right_hand_index_0_link.STL
+thirdparty/unitree_g1/assets/right_hand_index_1_link.STL
+thirdparty/unitree_g1/assets/right_hand_middle_0_link.STL
+thirdparty/unitree_g1/assets/right_hand_middle_1_link.STL
+thirdparty/unitree_g1/assets/right_hand_palm_link.STL
+thirdparty/unitree_g1/assets/right_hand_thumb_0_link.STL
+thirdparty/unitree_g1/assets/right_hand_thumb_1_link.STL
+thirdparty/unitree_g1/assets/right_hand_thumb_2_link.STL
+sim/recorder.py

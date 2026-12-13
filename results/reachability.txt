@@ -1,0 +1,31 @@
+G1 right-gripper reachability (Sim): 400000 random waist + arm configurations, pelvis fixed at 0.793 m,
+TCP 0.142 m beyond the wrist yaw joint along the gripper axis; right shoulder at z 1.026 m
+
+top-down (axis within 18 deg of vertical): 10255 samples
+  z 0.60 m:    338 samples, radius from body axis 0.04..0.47 m, in front of right shoulder x 0.00..0.43
+  z 0.65 m:    620 samples, radius from body axis 0.07..0.50 m, in front of right shoulder x 0.00..0.54
+  z 0.70 m:   1029 samples, radius from body axis 0.07..0.51 m, in front of right shoulder x 0.00..0.58
+  z 0.75 m:   1425 samples, radius from body axis 0.07..0.55 m, in front of right shoulder x 0.00..0.57
+  z 0.80 m:   1632 samples, radius from body axis 0.09..0.55 m, in front of right shoulder x 0.00..0.56
+  z 0.85 m:   1506 samples, radius from body axis 0.10..0.56 m, in front of right shoulder x 0.00..0.56
+  z 0.90 m:   1189 samples, radius from body axis 0.11..0.55 m, in front of right shoulder x 0.01..0.57
+  z 0.95 m:    935 samples, radius from body axis 0.12..0.54 m, in front of right shoulder x 0.01..0.55
+  z 1.00 m:    642 samples, radius from body axis 0.10..0.51 m, in front of right shoulder x 0.01..0.45
+  z 1.05 m:    445 samples, radius from body axis 0.08..0.48 m, in front of right shoulder x 0.00..0.49
+  z 1.10 m:    259 samples, radius from body axis 0.06..0.42 m, in front of right shoulder x 0.01..0.44
+  z 1.15 m:     72 samples, radius from body axis 0.05..0.37 m, in front of right shoulder x 0.01..0.38
+
+level (axis within 9 deg of horizontal): 59735 samples
+  z 0.65 m:    167 samples, radius from body axis 0.09..0.53 m, in front of right shoulder x 0.00..0.56
+  z 0.70 m:    576 samples, radius from body axis 0.07..0.53 m, in front of right shoulder x 0.00..0.59
+  z 0.75 m:   1417 samples, radius from body axis 0.08..0.58 m, in front of right shoulder x 0.00..0.58
+  z 0.80 m:   2489 samples, radius from body axis 0.11..0.59 m, in front of right shoulder x 0.00..0.64
+  z 0.85 m:   3722 samples, radius from body axis 0.12..0.61 m, in front of right shoulder x 0.00..0.69
+  z 0.90 m:   5021 samples, radius from body axis 0.13..0.63 m, in front of right shoulder x 0.00..0.73
+  z 0.95 m:   5785 samples, radius from body axis 0.13..0.65 m, in front of right shoulder x 0.00..0.72
+  z 1.00 m:   6297 samples, radius from body axis 0.14..0.65 m, in front of right shoulder x 0.00..0.72
+  z 1.05 m:   6351 samples, radius from body axis 0.13..0.65 m, in front of right shoulder x 0.00..0.71
+  z 1.10 m:   6156 samples, radius from body axis 0.13..0.64 m, in front of right shoulder x 0.00..0.72
+  z 1.15 m:   5769 samples, radius from body axis 0.12..0.62 m, in front of right shoulder x 0.00..0.68
+  z 1.20 m:   4923 samples, radius from body axis 0.11..0.60 m, in front of right shoulder x 0.00..0.71
+

@@ -1,19 +1,45 @@
-# HumanoidIQ: parallel gripper for a Unitree G1
+# HumanoidIQ: Unitree G1 pick-and-place cell with its own gripper
 
-Mechanical design of a two-finger parallel gripper that replaces the hand on the right wrist of a Unitree G1
-humanoid. The robot uses it to pick machine parts off a conveyor and sort them into a rack. The design is fully
-scripted: one parameter file drives the CAD, the calculations, the FEA, the interference check, the bill of materials
-and the 2D drawings.
+A Unitree G1 humanoid in MuJoCo picks machine parts off a conveyor and sorts them into a storage rack, using a
+two-finger parallel gripper designed for its right wrist. The design is fully scripted: one parameter file drives the
+CAD, the calculations, the FEA, the interference check, the bill of materials, the 2D drawings and the simulation
+scene.
 
-This repository holds the design part of the HumanoidIQ project. The MuJoCo simulation of the robot cell will be
-published separately.
+This is milestone 1 of HumanoidIQ: the mechanical design and conventional pick-and-place with known part poses.
+Later milestones add camera-based part detection, defect inspection and learned recovery.
 
 > Every number below is either **Calc** (hand calculation from the CAD and catalogue data) or **Sim** (simulation:
 > FEA or MuJoCo). Nothing has been built or measured on hardware.
 
-![Gripper assembly drawing](docs/images/gripper_assembly.png)
+![Pick-and-place in the simulation](docs/images/pick_place.gif)
+
+Full demo video (1:25, design and one complete episode):
+[Milestone 1 release](https://github.com/Das2905/HumanoidIQ-Industrial-Autonomous-Robotics/releases/tag/milestone-1).
+
+## Simulation results (Sim)
+
+500 episodes, each with the five parts (gear, bearing, shaft, bolt, housing) once in random order, so 2500 attempts.
+Part poses come from the simulator (ground truth). Success means the part rests inside its own rack compartment.
+([full result](results/pick_place_ground_truth.txt))
+
+| | |
+|---|---|
+| Parts placed | 2500 / 2500 (95 % Wilson interval 99.8 to 100 %) |
+| Placement error, part centre to compartment centre | median 0.9 mm, 95th percentile 2.9 mm, max 5.6 mm |
+| Robot cycle time per part (belt stopped to back at ready) | median 8.60 s |
+| Peak torque on the G1 wrist joints (roll / pitch / yaw) | 1.06 / 0.77 / 1.06 N*m, limits 25 / 5 / 5 N*m ([loads](results/sim_loads.json)) |
+| Peak clamp force per pad | 40.3 N (set: 40 N) |
+
+How it works: the legs are fixed (pelvis welded at standing height), and the robot moves its waist (3 joints) and
+right arm (7 joints). A light barrier stops the belt, then grasp planning picks the finger angle and height and
+checks the inverse kinematics for collisions. The arm makes straight-line moves above, down, close, lift, over the
+compartment, down, open. The gripper closes until it reaches 40 N, the force limit. Joint servos are position
+actuators with velocity feed-forward. The 100 % rate is for ground-truth poses; camera-based poses come in the next
+milestone.
 
 ## The gripper
+
+![Gripper assembly drawing](docs/images/gripper_assembly.png)
 
 | | |
 |---|---|
@@ -29,7 +55,7 @@ published separately.
 One lead screw with opposite threads on each half moves both jaws symmetrically. Each jaw sits on its own carriage. A
 bronze nut slider pushes the jaw through a slot in the housing wall, and the carriages take the jaw moments.
 
-## Results
+## Design results
 
 **Calculations: all 24 checks pass** ([full report](results/calc_report.md))
 
@@ -90,22 +116,36 @@ uv run python tools/bom.py                 # -> docs/bom.md, bom.csv
 uv run python tools/drawings.py            # -> docs/drawings/*.pdf
 ```
 
-Change a dimension in `cad/params.py` and rerun the chain. Some calc inputs come from the simulation, which is not in
-this repository: the robot's wrist data, the measured accelerations and the trial results. They are saved in
-`results/calc_inputs.json`, `results/sim_loads.json` and `results/pick_place_ground_truth.*`.
+Simulation (run `cad/build.py` first: it writes the meshes the scene uses):
+
+```sh
+uv run python sim/scene.py                        # builds and checks the scene
+uv run python tools/run_trials.py --episodes 500  # -> results/pick_place_ground_truth.*  (about 6 min on 8 cores)
+uv run python tools/sim_loads.py                  # -> results/sim_loads.json
+uv run python tools/reachability.py               # -> results/reachability.*
+uv run python tools/make_demo.py                  # -> out/demo_milestone1.mp4
+```
+
+Change a dimension in `cad/params.py` and rerun the chain. The calc reads the robot data from the simulation scene
+and the measured loads and trial results from `results/`. `results/calc_inputs.json` holds the robot data, so the
+calc also runs without `sim/`.
 
 ## Layout
 
 ```
 cad/params.py      every dimension and design value
 cad/gripper.py     gripper parts (build123d)
-cad/build.py       builds all parts, exports STEP and STL, writes the masses
-tools/             calc, FEA, interference check, BOM, drawings
-docs/              drawings (PDF) and BOM
-results/           calc report, FEA, interference result, saved simulation inputs
+cad/build.py       builds all parts (gripper and workstation), exports STEP and STL, writes the masses
+sim/               MuJoCo scene, G1 setup, IK, cell controller, pick-and-place task
+tools/             calc, FEA, interference check, BOM, drawings, trials, loads, reachability, demo video
+docs/              drawings (PDF), BOM, README images
+results/           calc report, FEA, interference, trials, simulation loads, reachability
+thirdparty/        Unitree G1 model from MuJoCo Menagerie (g1.xml and its meshes only)
 ```
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Catalogue data of bought parts (HIWIN, maxon) belongs to their makers and is cited, not
-redistributed.
+MIT, see [LICENSE](LICENSE). The Unitree G1 model in `thirdparty/unitree_g1` is from
+[MuJoCo Menagerie](https://github.com/google-deepmind/mujoco_menagerie/tree/main/unitree_g1) under its own BSD-3-Clause
+license (`thirdparty/unitree_g1/LICENSE`). Catalogue data of bought parts (HIWIN, maxon) belongs to their makers and is
+cited, not redistributed.
