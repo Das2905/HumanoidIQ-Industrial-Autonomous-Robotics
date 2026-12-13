@@ -186,6 +186,29 @@ class ClassicalEstimator(_CameraEstimator):
 END_STOP_Y = P.conveyor_centre_y() - P.CONV["length"] / 2000 + 0.008         # inner face of the belt's end stop
 
 
+def rack_compartment(xy):
+    """(col, row) of the rack compartment whose interior contains the point xy, and its centre; None if the point is
+    on a wall or outside the rack."""
+    r = P.RACK; half = r["cell"] / 2000
+    for col in range(r["cols"]):
+        for row in range(r["rows"]):
+            cx, cy = P.rack_slot_xy(col, row)
+            if abs(xy[0] - cx) < half and abs(xy[1] - cy) < half:
+                return (col, row), np.array([cx, cy])
+    return None
+
+
+def rack_interior(pts, margin=0.003):
+    """Mask of the points inside any rack compartment, `margin` away from its walls."""
+    r = P.RACK; half = r["cell"] / 2000 - margin
+    inside = np.zeros(pts.shape[:-1], bool)
+    for col in range(r["cols"]):
+        for row in range(r["rows"]):
+            cx, cy = P.rack_slot_xy(col, row)
+            inside |= (np.abs(pts[..., 0] - cx) < half) & (np.abs(pts[..., 1] - cy) < half)
+    return inside
+
+
 def height_above_belt(pts, belt):
     """Height of each point above the belt plane fitted to the image itself (robust least squares on the belt pixels):
     at 1 m, the head camera's 0.25 deg calibration error alone tilts the belt by 4 mm."""
@@ -228,13 +251,18 @@ class WristRefiner:
 
     last = None                                                              # (rgb, points, camera) of the last look
 
-    def refine(self, cell, rng, est):
+    def refine(self, cell, rng, est, region="belt"):
+        """`region`: "belt" (between the side guides, short of the end stop) or "rack" (inside a compartment, the
+        walls masked out; for a re-pick)."""
         rgb, depth = self.cam.capture(cell.d, rng)
         pts = self.cam.points(cell.d, depth)
         self.last = (rgb, pts, self.cam)                                     # the inspection reuses this capture
         h = pts[..., 2] - P.SURFACE_Z
         near = np.hypot(pts[..., 0] - est["pos"][0], pts[..., 1] - est["pos"][1]) < 0.06
-        on_belt = (np.abs(pts[..., 0] - P.CONV["centre_x"]) < cell.belt_half_w - 0.008) & (pts[..., 1] > END_STOP_Y + 0.003)
+        if region == "rack":
+            on_belt = rack_interior(pts)
+        else:
+            on_belt = (np.abs(pts[..., 0] - P.CONV["centre_x"]) < cell.belt_half_w - 0.008) & (pts[..., 1] > END_STOP_Y + 0.003)
         obj = ndimage.binary_opening(near & on_belt & (h > 0.003) & (h < 0.05), iterations=1)   # not the fingers
         lab, n = ndimage.label(obj)
         if n == 0:

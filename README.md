@@ -10,7 +10,8 @@ cameras: a small trained network finds and identifies each part in the head-came
 wrist camera corrects the position before the grasp. Phase 5 adds defect inspection: the same wrist-camera look
 checks each part, and defective parts go to the reject bin. Phase 6 trains a closed-loop grasp policy with
 reinforcement learning (SAC) on the wrist camera's depth image. Phase 7 injects faults and adds recovery: retries
-after a missed or dropped grasp, and a check of every placement.
+after a missed or dropped grasp (detected by pad force sensors), and a check of every placement, with a re-pick when
+a part is in the wrong compartment.
 
 > Every number below is either **Calc** (hand calculation from the CAD and catalogue data) or **Sim** (simulation:
 > FEA or MuJoCo). Nothing has been built or measured on hardware.
@@ -209,10 +210,12 @@ measured on any line):
 | Slip | 10 % | pad friction drops to 0.003 during the lift (an oily part): the part falls out |
 | Knock | 10 % | the part is kicked (0.4-0.8 m/s) as the fingers open over the rack |
 
-Recovery (`sim/pick_place.py`): after closing, the robot checks the finger opening and pad contacts (a miss); after
-the lift, whether the part rose with the hand (a drop). The drop check reads the part's height from the simulator, a
-stand-in for a sensor the real cell would need, such as pad force. After a miss or a drop it goes back to the ready
-pose and tries again, up to 2 times:
+Recovery (`sim/pick_place.py`): after closing, and again after the lift, the robot reads a force sensor in each
+gripper pad (simulated from the pad contact forces, `Cell.pad_forces`). Both pads must press with at least 10 N (the
+drive clamps with 40 N per jaw), and the fingers must not have closed on nothing. Otherwise it is a miss or a drop.
+The simulator's own record of where the part is serves only to score the check: in a 40-episode check (faults and
+retries on) the pad sensors agreed with it on all 228 lifts (199 held, 29 dropped). After a miss or a drop the robot
+goes back to the ready pose and tries again, up to 2 times:
 
 - **Find the part again.** A slipping part is squeezed out of the fingers and can land 20 cm away, on its edge or
   against a side guide, and a shaft keeps rolling. The head camera searches the whole belt (depth above a belt plane
@@ -227,7 +230,16 @@ pose and tries again, up to 2 times:
   pushed over with the closed fingers. A shaft lying along a guide, too close for a finger, is rolled away from it
   with the edge of one finger.
 
-After every placement the wrist camera checks that the part lies inside its compartment and flags it if not.
+**Check every placement, and put a misplaced part right.** After every placement the wrist camera looks into the
+compartment. If it sees no part there, the robot looks again from 14 cm higher, straight above the compartment: from
+hover height the 45 mm walls hide a band about 26 mm wide along each wall, from up here about 10 mm. If the part is
+still not there, the robot finds it in another compartment. From above a corner compartment the far column is out
+of view, so the robot then looks above each other column in turn. It re-picks the part with the same steps as on
+the belt (wrist look, fingers clear of the walls, pad-force check) and puts it into its own compartment, then checks
+again; a second try follows if the re-pick fails. A part pushed into a corner, too close to the walls for the fingers
+to get round it, is first slid out: with the fingers wide open, one finger goes down into the gap between the part
+and a wall and pushes the part towards the compartment centre. What the robot cannot put right it flags for the
+operator.
 
 500 episodes x 5 parts, PartNet + wrist-camera look, the same seeds in both runs
 ([without recovery](results/pick_place_camera_net_faults.txt),
@@ -235,12 +247,12 @@ After every placement the wrist camera checks that the part lies inside its comp
 
 | | Without recovery | With recovery (2 retries) |
 |---|---|---|
-| Parts placed | 2260 / 2500 = 90.4 % (89.2-91.5) | **2498 / 2500 = 99.9 % (99.7-100)** |
-| Failures | 240 dropped | 1 gear dropped three times (three slips in a row), 1 gear fell off the belt |
-| Parts that needed a retry | - | 246, of which 244 ended in their compartment (6 were first pushed over) |
+| Parts placed | 2260 / 2500 = 90.4 % (89.2-91.5) | **2497 / 2500 = 99.9 % (99.6-100)** |
+| Failures | 240 dropped | 1 gear dropped three times (three slips in a row), 2 gears fell off the belt |
+| Parts that needed a retry | - | 246, of which 243 ended in their compartment (5 were first pushed over) |
 | Cycle time, median | 9.54 s | 9.88 s; retried parts 17.6 s, max 35.6 s |
 | Placement check | - | 0 flagged, 0 misplaced parts missed |
-| Failures the robot did not notice | - | **0 of 2** |
+| Failures the robot did not notice | - | **0 of 3** |
 
 Slips are only 10 % of attempts, so the full trial meets few of the hard cases. The recovery bench
 (`tools/bench_recovery.py`, [result](results/recovery_bench.txt)) forces a slip on the first lift of every part,
@@ -248,14 +260,57 @@ Slips are only 10 % of attempts, so the full trial meets few of the hard cases. 
 
 | Part (100 forced slips each) | Before ([result](results/recovery_bench_before.txt)) | After | After: what happened |
 |---|---|---|---|
-| Gear | 45 | **98** | 10 pushed over from their edge first; 2 fell off the belt |
+| Gear | 45 | **99** | 9 pushed over from their edge first; 1 fell off the belt |
 | Bearing | 91 | **100** | 1 pushed over first |
-| Shaft | 50 | **97** | 7 rolled off a guide first; 1 grasp miss, 2 grasped but not placeable |
+| Shaft | 50 | **97** | 6 rolled off a guide first; 1 grasp miss, 2 grasped but not placeable |
 | Bolt | 100 | **100** | - |
 | Housing | 96 | **98** | 2 out of the arm's reach |
-| All | 382 / 500 = 76.4 % (72.5-79.9) | **493 / 500 = 98.6 % (97.1-99.3)** | |
+| All | 382 / 500 = 76.4 % (72.5-79.9) | **494 / 500 = 98.8 % (97.4-99.4)** | |
 
-A recovered part takes 17.2 s (median, max 38.2 s) instead of 9.5 s.
+A recovered part takes 17.3 s (median, max 38.1 s) instead of 9.5 s.
+
+Knocks in the full trial never moved a part out of its compartment, so the re-pick is tested on its own: the same
+bench with `--fault misplace` moves the part, after the release, to a random spot in another, empty compartment
+(a test fault that uses the simulator's knowledge of the rack), and `--fault knock` knocks every part at the release
+([misplace](results/recovery_bench_misplace.txt), [knock](results/recovery_bench_knock.txt)):
+
+| Part (100 each) | Misplaced: back in its compartment | Slid out of a corner first | Flagged for the operator | Knocked: placed |
+|---|---|---|---|---|
+| Gear | 100 | 2 | 0 | 100 |
+| Bearing | 100 | 4 | 0 | 100 |
+| Shaft | 100 | 1 | 0 | 100 |
+| Bolt | 100 | 0 | 0 | 100 |
+| Housing | 96 | 24 | 4 | 100 |
+| All | **496 / 500 = 99.2 % (98.0-99.7)** | 31 | 4 | **500 / 500** |
+
+None of the 1000 placements was reported correct while the part was in the wrong compartment. A re-picked part takes
+20.7 s (median, max 36.0 s). The 4 flagged housings were pushed into a corner at an angle where neither a grasp
+across their 45 mm width nor a push fits.
+
+**How much do the results depend on the contact physics?** Pushes, rolls, slides and the slip itself are MuJoCo
+contact models. With `--physics` every episode gets its own physics, scaled from the nominal model by random factors
+(`Cell.PHYSICS_RANGES`): pad friction x0.75-1.25 (0.6-1.0), part, belt and fixture friction x0.67-1.33 (0.4-0.8),
+part mass +-15 %, contact time constant x0.5-2 (stiffer to softer contacts)
+([slip](results/recovery_bench_physics.txt), [misplace](results/recovery_bench_misplace_physics.txt)):
+
+| 100 episodes per part | Nominal physics | Randomized physics |
+|---|---|---|
+| Slip recovered | 494 / 500 = 98.8 % (97.4-99.4) | **484 / 500 = 96.8 % (94.9-98.0)** |
+| Misplaced part back in its compartment | 496 / 500 = 99.2 % (98.0-99.7) | **491 / 500 = 98.2 % (96.6-99.1)** |
+| Failures the robot did not notice | 0 | 0 |
+
+- Most of the extra slip failures are parts lost off the belt: with stiffer contacts a dropped part bounces further
+  (success 94.2 % in the stiffer half of the range, 98.4 % in the softer half). Lower belt and fixture friction cost
+  3-4 points the same way. Once the part is still on the belt, recovery works across the range.
+- Shafts were rolled off a guide 8 times under randomized physics, and recovered as at nominal physics.
+- A gear standing on its edge is a fragile balance in the model: with randomized contacts no gear stayed on its edge
+  (9 in 100 at nominal physics). So the push-over is shown only at nominal physics.
+- The bench found one real weakness, now fixed: with soft contacts the pads sink up to 2.6 mm into each side of the
+  10 mm bolt, and the first finger-opening check called a firm 37 N grip a miss. The pad force now decides, and the
+  opening only catches fingers that closed on nothing.
+
+This shows how sensitive the recovery is to the contact model within plausible ranges. It is not a substitute for
+tests on hardware: real friction, compliance and a real slip are not uniform random scalings of a simulation.
 
 What this shows and what it does not:
 - Slips caused every failure without recovery. Nudges and knocks caused none: the closing fingers re-centre a nudged
@@ -264,9 +319,12 @@ What this shows and what it does not:
   grasped where the part had been, and closed fingers into the side guides. Those were found by replaying the
   failures one by one; the fixes do not change any first attempt (30 parts compared, identical).
 - A part that falls off the belt, or slips three times in a row, is not recovered; both are reported.
-- The faults, the pushes and the rolls are simulated: friction, rolling and squeezing out of a slippery grip are
-  MuJoCo contact models, not measurements.
-- The placement check only flags a part; the robot does not take it out of the rack again.
+- The faults, the pushes, the rolls and the slides are simulated: friction, rolling and squeezing out of a slippery
+  grip are MuJoCo contact models, not measurements. The randomized-physics bench above bounds how much that matters
+  inside the model, not on hardware.
+- The pad force sensor is simulated from contact forces: no noise, drift or calibration error is modelled.
+- The misplace fault moves the part with the simulator; how often a real part ends up in the wrong compartment is
+  not known.
 
 ## The gripper
 
@@ -384,6 +442,9 @@ uv run python tools/run_trials.py --episodes 500 --perception net --head-only --
 uv run python tools/run_trials.py --episodes 500 --perception net --faults                # faults, no recovery
 uv run python tools/run_trials.py --episodes 500 --perception net --faults --retries 2    # faults + recovery
 uv run python tools/bench_recovery.py --episodes 100   # -> results/recovery_bench.*  (a slip forced on every part)
+uv run python tools/bench_recovery.py --episodes 100 --fault misplace   # re-pick from the wrong compartment
+uv run python tools/bench_recovery.py --episodes 100 --fault knock      # knocked at release (false alarms?)
+uv run python tools/bench_recovery.py --episodes 100 --physics          # randomized friction, mass, contacts
 uv run python tools/plot_training.py                   # -> docs/images/training_curves.png
 ```
 
@@ -405,7 +466,8 @@ rl/                grasp environment, SAC training, the policy on the G1 (phase 
 perception/        PartNet, the classical baseline, the wrist-camera refinement, InspectNet
 models/            trained PartNet, InspectNet and SAC grasp policy weights
 tools/             calc, FEA, interference check, BOM, drawings, trials, loads, reachability, demo video,
-                   vision dataset and training, recovery bench, training curves
+                   vision dataset and training, recovery benches (slip, misplace, knock, randomized physics),
+                   training curves
 docs/              drawings (PDF), BOM, README images
 results/           calc report, FEA, interference, trials, simulation loads, reachability, vision results
 thirdparty/        Unitree G1 model from MuJoCo Menagerie (g1.xml and its meshes only)

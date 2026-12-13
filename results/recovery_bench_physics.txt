@@ -1,0 +1,22 @@
+HumanoidIQ recovery bench (Sim): one part per episode, slip forced on the first lift, no other faults,
+up to 2 retries; PartNet + wrist camera. 95 % intervals are Wilson score intervals.
+Physics randomized per episode: pad_mu x0.75-1.25, part_mu x0.67-1.33, belt_mu x0.67-1.33, fixture_mu x0.67-1.33, part_mass x0.85-1.15, contact_soft x0.5-2.0
+
+part        recovered        95 % CI  pushed over / rolled  failures
+gear        99/100    94.6- 99.8 %      0 / 0             {'lost': 1}
+bearing     94/100    87.5- 97.2 %      0 / 0             {'lost': 6}
+shaft       96/100    90.2- 98.4 %      0 / 8             {'grasp_miss': 1, 'at_guide': 2, 'lost': 1}
+bolt       100/100    96.3-100.0 %      0 / 0             -
+housing     95/100    88.8- 97.8 %      0 / 0             {'ik_fail_pick': 3, 'not_found': 1, 'lost': 1}
+all        484/500    94.9- 98.0 %
+
+success by physics factor (lower / upper half of its range):
+  pad_mu        x0.75-1.00:  236/245   96.3 %   x1.00-1.25:  248/255   97.3 %
+  part_mu       x0.67-1.00:  217/225   96.4 %   x1.00-1.33:  267/275   97.1 %
+  belt_mu       x0.67-1.00:  170/180   94.4 %   x1.00-1.33:  314/320   98.1 %
+  fixture_mu    x0.67-1.00:  218/230   94.8 %   x1.00-1.33:  266/270   98.5 %
+  part_mass     x0.85-1.00:  222/230   96.5 %   x1.00-1.15:  262/270   97.0 %
+  contact_soft  x0.50-1.25:  179/190   94.2 %   x1.25-2.00:  305/310   98.4 %
+
+robot cycle time of a recovered part: median 17.5 s, max 36.0 s
+simulated in 387 s wall time on 5 processes

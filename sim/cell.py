@@ -108,6 +108,69 @@ class Cell:
     def finger_opening(self):
         return float(sum(self.d.qpos[a] for a in self.finger_qadr))
 
+    # ------------------------------------------------------------ physics robustness (Sim)
+    PHYSICS_RANGES = dict(                       # factor ranges on the nominal model, drawn uniformly per episode
+        pad_mu=(0.75, 1.25),                     # rubber pads 0.6-1.0 (typical dry range on steel/aluminium)
+        part_mu=(0.67, 1.33),                    # parts 0.4-0.8
+        belt_mu=(0.67, 1.33),                    # belt 0.4-0.8
+        fixture_mu=(0.67, 1.33),                 # rack, guides, end stop, bin 0.4-0.8
+        part_mass=(0.85, 1.15),                  # +-15 % (material, machining)
+        contact_soft=(0.5, 2.0),                 # contact time constant x0.5-2 (stiffer / softer contacts)
+    )
+
+    def randomize_physics(self, rng, ranges=None):
+        """Scale friction, part masses and contact softness by factors drawn from `ranges` (default PHYSICS_RANGES);
+        returns the factors. Always starts from the nominal model, so episodes do not compound. With rng None the
+        nominal model is restored. Call it between episodes, before the reset: mj_setConst (needed after a mass
+        change) uses the data as scratch space."""
+        m = self.m
+        if getattr(self, "_nominal", None) is None:
+            col = np.array([m.geom_contype[g] or m.geom_conaffinity[g] for g in range(m.ngeom)], bool)
+            parts = set().union(*self.part_geoms.values())
+            self._phys_sets = dict(
+                pad=sorted(self.pad_geoms),
+                part=sorted(g for g in parts if col[g]),
+                fixture=[g for g in range(m.ngeom) if col[g] and m.geom_bodyid[g] != 0 and g not in parts
+                         and g not in self.pad_geoms and g != self.belt_geom
+                         and m.body(m.geom_bodyid[g]).name in ("rack", "conveyor", "bin")])
+            self._nominal = dict(friction=m.geom_friction.copy(), solref=m.geom_solref.copy(),
+                                 mass=m.body_mass.copy(), inertia=m.body_inertia.copy(), belt_mu=self.belt_mu)
+        n = self._nominal
+        m.geom_friction[:] = n["friction"]; m.geom_solref[:] = n["solref"]
+        m.body_mass[:] = n["mass"]; m.body_inertia[:] = n["inertia"]; self.belt_mu = n["belt_mu"]
+        if rng is None:
+            self.set_belt(self.belt_on)
+            if getattr(self, "_phys_changed", False):
+                mujoco.mj_setConst(m, self.d); self._phys_changed = False
+            return {}
+        r = ranges or self.PHYSICS_RANGES
+        f = {k: float(rng.uniform(*v)) for k, v in r.items()}
+        S = self._phys_sets
+        m.geom_friction[S["pad"], 0] *= f["pad_mu"]
+        m.geom_friction[S["part"], 0] *= f["part_mu"]
+        m.geom_friction[S["fixture"], 0] *= f["fixture_mu"]
+        self.belt_mu = n["belt_mu"] * f["belt_mu"]
+        self.set_belt(self.belt_on)
+        for b in self.part_body.values():
+            m.body_mass[b] *= f["part_mass"]; m.body_inertia[b] *= f["part_mass"]
+        mujoco.mj_setConst(m, self.d)                                       # derived constants (inverse weights)
+        self._phys_changed = True
+        soft = S["pad"] + S["part"]                                         # every part contact involves one of these
+        m.geom_solref[soft, 0] = np.maximum(n["solref"][soft, 0] * f["contact_soft"], 2 * m.opt.timestep)
+        return f
+
+    def pad_forces(self):
+        """Simulated force sensors behind the two pads (e.g. a thin-film force sensor under each rubber pad): the
+        normal force pressing on each pad, from whatever touches it. Does not know which object that is."""
+        f6 = np.zeros(6); out = {g: 0.0 for g in self.pad_geoms}
+        for i in range(self.d.ncon):
+            c = self.d.contact[i]
+            for a, b in ((c.geom1, c.geom2), (c.geom2, c.geom1)):
+                if a in self.pad_geoms and b not in self.pad_geoms:
+                    mujoco.mj_contactForce(self.m, self.d, i, f6)
+                    out[a] += abs(f6[0])
+        return sorted(out.values())
+
     def pads_touching(self, name):
         touching = set()
         for i in range(self.d.ncon):

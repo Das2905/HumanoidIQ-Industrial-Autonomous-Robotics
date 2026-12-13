@@ -5,21 +5,21 @@ success = the part rests inside its own compartment; 95 % intervals are Wilson s
 part        success          95 % CI  failures
 bearing    500/500    99.2-100.0 %  -
 bolt       500/500    99.2-100.0 %  -
-gear       498/500    98.6- 99.9 %  {'dropped': 1, 'lost': 1}
+gear       497/500    98.3- 99.8 %  {'dropped': 1, 'lost': 2}
 housing    500/500    99.2-100.0 %  -
 shaft      500/500    99.2-100.0 %  -
-all        2498/2500   99.7-100.0 %  {'dropped': 1, 'lost': 1}
+all        2497/2500   99.6-100.0 %  {'dropped': 1, 'lost': 2}
 overall success rate 99.9 %
 
-placement error (part centre to compartment centre), placed parts: median 1.8 mm, 95th percentile 11.6 mm, max 44.1 mm
+placement error (part centre to compartment centre), placed parts: median 1.8 mm, 95th percentile 11.5 mm, max 44.1 mm
 robot cycle time (belt stopped -> back at ready), placed parts: median 9.88 s, max 35.60 s (excludes belt travel)
 
 perception: class correct 100.00 % (0 wrong of 2500); centre error (correct class, includes camera calibration error):
   head camera:  median 4.2 mm, 95th percentile 8.3 mm, max 12.7 mm
   final (after the wrist camera): median 0.9 mm, 95th percentile 1.9 mm, max 7.0 mm
 
-recovery: 246 parts needed a retry, 244 of them ended right ({'dropped': 273, 'upright': 6} recovered from)
-placement check: 0 flagged of 2498; of the flagged, 0 were really misplaced; misplaced but not flagged: 0
-failures the robot did not notice (silent): 0 of 2
+recovery: 246 parts needed a retry, 243 of them ended right ({'dropped': 273, 'upright': 5} recovered from)
+placement check: 0 flagged of 2497; of the flagged, 0 were really misplaced; misplaced but not flagged: 0
+failures the robot did not notice (silent): 0 of 3
 
-simulated in 1276 s wall time on 5 processes
+simulated in 1003 s wall time on 5 processes

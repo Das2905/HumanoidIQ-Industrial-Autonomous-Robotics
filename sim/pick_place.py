@@ -29,6 +29,9 @@ MAX_OPEN = P.GRIPPER["max_opening"] / 1000
 TRANSFER_S = 1.6                    # s for the loaded straight-line transfer from the belt to the rack
 PERCEPTION_S = 0.1                  # s for one RGB-D frame and the estimate on the robot's computer (ASSUMED)
 BIN_XY = P.BIN["centre"]            # defective parts are dropped into the reject bin from hover height
+GRIP_FORCE_MIN = 10.0               # N on each pad to count as holding (the drive clamps with 40 N per jaw)
+CLOSED_FRAC = 0.25                  # finger opening below this share of the part width: closed on nothing. Not
+                                    # higher: soft pads sink in by up to ~2.6 mm per side (physics bench, the bolt)
 SETTLE = 0.25                       # s for the joint servos to settle before the fingers close or open
 
 
@@ -67,6 +70,12 @@ def choose_grasp(cell, name, pose_noise, rng, est=None):
     tcp = np.array([grasp[0], grasp[1], max(grasp[2], MIN_TCP_Z)])
     clear = [a for a in cands if grasp_opening(cell, g, tcp, a) is not None]
     best = best_pose(cell, tcp, clear, ignore={cell.part_body[name]})
+    if best is None and g["axis"] == "any":
+        from perception.estimator import rack_compartment
+        if rack_compartment(tcp[:2]) is not None:                           # in the rack (re-pick): 5 deg steps,
+            fine = [a for a in np.radians(np.arange(-90, 90, 5)) if grasp_opening(cell, g, tcp, a) is not None]
+            ign = {cell.part_body[name]}                                    # e.g. the diagonal of a corner
+            return best_pose(cell, tcp, fine, ignore=ign) or best_pose(cell, tcp, [a + np.pi for a in fine], ignore=ign)
     if best is None and len(clear) < len(cands):                            # next to a guide: try the hand turned round
         best = best_pose(cell, tcp, [a + np.pi for a in clear], ignore={cell.part_body[name]})
     return best
@@ -92,6 +101,14 @@ def fingers_clear(cell, tcp, ang, opening):
     form (workstation layout from the CAD). Only parts that ended up next to a guide (after a drop) are affected."""
     if tcp[2] - PAD_HALF > P.SURFACE_Z + P.CONV["side_guide_h"] / 1000:      # fingers end above the guides
         return True
+    from perception.estimator import rack_compartment
+    box = rack_compartment(tcp[:2])
+    if box is not None:                                                     # a re-pick from the rack: inside the walls
+        u = np.array([np.cos(ang), np.sin(ang)]); v = np.array([-u[1], u[0]])
+        reach = opening / 2 + P.GRIPPER["finger_t"] / 1000; half_w = P.GRIPPER["finger_w"] / 2000
+        inner = P.RACK["cell"] / 2000 - 0.001
+        return all(np.all(np.abs(np.asarray(tcp[:2]) + su * reach * u + sv * half_w * v - box[1]) < inner)
+                   for su in (-1, 1) for sv in (-1, 1))
     u = np.array([np.cos(ang), np.sin(ang)]); v = np.array([-u[1], u[0]])
     reach = opening / 2 + P.GRIPPER["finger_t"] / 1000; half_w = P.GRIPPER["finger_w"] / 2000
     for su in (-1, 1):
@@ -111,11 +128,12 @@ def wrist_cam_offset(cell):
     return cell._cam_off
 
 
-def look_pose(cell, xy, mat, q0):
-    """Joint posture that puts the wrist camera (not the fingers) straight above xy at hover height, with the same
-    finger angle as the grasp: the whole part is then in view. None if it does not solve or the move is not free."""
+def look_pose(cell, xy, mat, q0, z=HOVER_Z):
+    """Joint posture that puts the wrist camera (not the fingers) straight above xy with the TCP at height z (hover
+    height by default), with the same finger angle as the grasp: the whole part is then in view. None if it does not
+    solve or the move is not free."""
     off = mat @ wrist_cam_offset(cell)
-    pos = [xy[0] - off[0], xy[1] - off[1], HOVER_Z]
+    pos = [xy[0] - off[0], xy[1] - off[1], z]
     q, ep, er = cell.plan_ik(pos, mat, q0=q0)
     if ep > 0.002 or er > 0.03 or not cell.ik.path_free(cell.d.qpos, cell.q_cmd, q, n=20):
         return None
@@ -345,6 +363,7 @@ def start_episode(cell):
     if cell.q_ready is None:
         cell.q_ready = ready_posture(cell)
     cell.reset()
+    cell.rack_filled = {}                                                   # compartments the robot has filled
     cell.wait(0.3)
     return True
 
@@ -484,9 +503,9 @@ def pick_and_place(cell, name, rng, pose_noise=None, slot=None, estimator=None):
         cell.phase = "grasp: 40 N per jaw, force-limited"
         cell.set_gripper(0.0, 0.5)                                          # close: the servos squeeze at the force limit
         width = cell.finger_opening()
-        p0_part, _ = cell.part_pose(name)
+        p0_part, _ = cell.part_pose(name)                                   # (evaluation only, see held_truth)
         res["grip_width_mm"] = round(width * 1000, 1)
-        if width < 0.5 * g["width"] or cell.pads_touching(name) < 2:
+        if width < CLOSED_FRAC * g["width"] or cell.pad_forces()[0] < GRIP_FORCE_MIN:  # pad force sensors decide
             failure = "grasp_miss"
             cell.set_gripper(MAX_OPEN, 0.3); vertical(cell, [tcp[0], tcp[1], HOVER_Z], mat, 0.6, q_hover); go_ready(cell)
             continue
@@ -495,10 +514,12 @@ def pick_and_place(cell, name, rng, pose_noise=None, slot=None, estimator=None):
         vertical(cell, [tcp[0], tcp[1], HOVER_Z], mat, 0.7, q_hover)            # lift
         if slipping:
             faults.end_lift()
-        # where the part sits in the hand now (it may have shifted while lifting)
+        # still holding it? The pad force sensors and the finger opening (the robot's own sensors) decide
         p_tcp, m_tcp = cell.tcp(); p_part, _ = cell.part_pose(name)
-        held = (p_part[2] > P.SURFACE_Z + 0.03 and abs((p_tcp[2] - p_part[2]) - (tcp[2] - p0_part[2])) < 0.02
-                and cell.finger_opening() > 0.5 * g["width"])                # rose with the hand, fingers not shut
+        force = cell.pad_forces()[0]; res["pad_force_n"] = round(force, 1)
+        held = force >= GRIP_FORCE_MIN and cell.finger_opening() > CLOSED_FRAC * g["width"]
+        res.setdefault("held_check", []).append(                            # evaluation only: was the sensor right?
+            [bool(held), bool(p_part[2] > P.SURFACE_Z + 0.03 and abs((p_tcp[2] - p_part[2]) - (tcp[2] - p0_part[2])) < 0.02)])
         if not held:
             failure = "dropped"
             cell.set_gripper(MAX_OPEN, 0.3); go_ready(cell); cell.wait(0.3)
@@ -577,6 +598,10 @@ def pick_and_place(cell, name, rng, pose_noise=None, slot=None, estimator=None):
         cell.phase = "check: wrist camera into the compartment"
         cell.wait(PERCEPTION_S)
         res["slot_check"] = "ok" if slot_occupied(cell, refiner.cam, rng_e, sx, sy, g, first_name) else "flagged"
+        if res["slot_check"] == "flagged":
+            res["slot_check"] = recheck_and_repick(cell, refiner, rng_e, name, first_name, g, sx, sy, res)
+        if res["slot_check"].startswith("ok"):
+            cell.rack_filled[(sx, sy)] = first_name                         # the robot's record of the rack
     go_ready(cell, 1.0)
     cell.wait(0.3)
 
@@ -595,6 +620,280 @@ def pick_and_place(cell, name, rng, pose_noise=None, slot=None, estimator=None):
     else:
         res["result"] = "wrong_slot"
     return res
+
+
+CHECK_TCP_Z = HOVER_Z + 0.14       # TCP height for the second look into the rack: camera ~29 cm above its floor
+
+
+HIGH_LOOK_H_MIN = 0.006            # m: from ~29 cm the wrist camera's depth noise is ~1.7 mm (1 sigma); every part
+                                    # stands at least 10 mm above the floor
+
+
+def slot_area(pts, depth, cam, sx, sy):
+    """Top-view area (mm^2) of whatever lies in compartment (sx, sy), seen from the high look: 6 mm clear of the
+    walls (their inner faces are in view), 6-60 mm above the floor, isolated noise pixels removed."""
+    from scipy import ndimage
+    h = pts[..., 2] - P.SURFACE_Z
+    inner = P.RACK["cell"] / 2000 - 0.006
+    mask = (np.abs(pts[..., 0] - sx) < inner) & (np.abs(pts[..., 1] - sy) < inner) & (h > HIGH_LOOK_H_MIN) & (h < 0.06)
+    mask = ndimage.binary_opening(mask, iterations=1)
+    return float(np.sum((depth[mask] / cam.fx) ** 2)) * 1e6
+
+
+def high_look(cell, refiner, rng, xy, phase):
+    """Wrist camera straight above xy from CHECK_TCP_Z (first finger angle that solves): (pts, depth, mat), or None."""
+    for ang in (0.0, np.pi / 2, np.pi / 4, -np.pi / 4):
+        mat = down_pose_matrix(ang)
+        q = look_pose(cell, xy, mat, cell.q_cmd, z=CHECK_TCP_Z)
+        if q is not None:
+            break
+    else:
+        return None
+    cell.phase = phase
+    cell.move_joint(q, 0.8)
+    cell.wait(SETTLE + PERCEPTION_S)
+    _, depth = refiner.cam.capture(cell.d, rng)
+    return refiner.cam.points(cell.d, depth), depth, mat
+
+
+REPICK_TRIES = 2
+
+
+def recheck_and_repick(cell, refiner, rng, name, known, g, sx, sy, res):
+    """After a flagged placement: look again from higher up, straight above the compartment (from hover height the
+    45 mm walls hide a band ~26 mm wide along each wall; from here ~10 mm). If the part is there after all, the flag
+    was a false alarm. If not, find it (another compartment; from above a corner compartment the far column is out
+    of view, 58 deg lens, ~0.42 x 0.32 m at this height, so then above each other column in turn, nearest first),
+    pick it up again and put it in its own compartment, then check once more; a second try if the re-pick fails.
+    Returns the final check: "ok (second look)", "ok (re-picked)" or "flagged" (left for the operator)."""
+    look = high_look(cell, refiner, rng, (sx, sy), "check: flagged, second look from higher up")
+    if look is None:
+        return "flagged"
+    pts, depth, _ = look
+    if slot_area(pts, depth, refiner.cam, sx, sy) > 0.25 * FOOTPRINT_MM2[known]:
+        return "ok (second look)"
+    for attempt in range(REPICK_TRIES):
+        est = find_on_rack(pts, depth, refiner.cam, known, cell.rack_filled, (sx, sy)) if attempt == 0 else None
+        for cx in sorted(rack_columns(), key=lambda c: abs(c - (sx if attempt == 0 else last_x))):
+            if est is not None:
+                break
+            if attempt == 0 and abs(cx - sx) < 1e-3:
+                continue                                            # already seen from above its own compartment
+            look = high_look(cell, refiner, rng, (cx, P.RACK["centre"][1]), "check: look for the part in the rack")
+            if look is not None:
+                est = find_on_rack(look[0], look[1], refiner.cam, known, cell.rack_filled, (sx, sy), column=cx)
+        if est is None:
+            return "flagged"
+        last_x = est["pos"][0]
+        res["repicked"] = res.get("repicked", 0) + 1
+        if repick(cell, refiner, rng, name, known, g, est, sx, sy, res):
+            break
+    else:
+        return "flagged"
+    look = high_look(cell, refiner, rng, (sx, sy), "check: wrist camera into the compartment")
+    if look is None:
+        return "flagged"
+    ok = slot_area(look[0], look[1], refiner.cam, sx, sy) > 0.25 * FOOTPRINT_MM2[known]
+    return "ok (re-picked)" if ok else "flagged"
+
+
+def rack_columns():
+    """x of the rack's column centres (world)."""
+    return [P.rack_slot_xy(i, 0)[0] for i in range(P.RACK["cols"])]
+
+
+def find_on_rack(pts, depth, cam, known, filled, target, column=None):
+    """The misplaced part in a high wrist-camera view of the rack: the largest blob 6-60 mm above the floor inside a
+    compartment that is not its own and that the robot has not filled itself (it knows what it put where). With
+    `column`, only that rack column is searched (the one the camera is above)."""
+    from scipy import ndimage
+    from perception.estimator import rack_interior, footprint_pose
+    h = pts[..., 2] - P.SURFACE_Z
+    mask = rack_interior(pts, margin=0.006) & (h > HIGH_LOOK_H_MIN) & (h < 0.06)
+    inner = P.RACK["cell"] / 2000
+    for (cx, cy) in list(filled) + [target]:
+        mask &= ~((np.abs(pts[..., 0] - cx) < inner) & (np.abs(pts[..., 1] - cy) < inner))
+    if column is not None:
+        mask &= np.abs(pts[..., 0] - column) < inner
+    lab, n = ndimage.label(ndimage.binary_opening(mask, iterations=1))
+    if n == 0:
+        return None
+    area = ndimage.sum((depth / cam.fx) ** 2, lab, range(1, n + 1))
+    if area.max() < 0.3 * FOOTPRINT_MM2[known] * 1e-6:
+        return None
+    blob = lab == (np.argmax(area) + 1)
+    centre, yaw = footprint_pose(pts[blob][:, :2], h[blob], known)
+    return dict(name=known, pos=np.array([centre[0], centre[1], P.SURFACE_Z + GEOM[known]["half_h"]]), yaw=float(yaw))
+
+
+SLIDE_HALF = {"gear": None, "bearing": None,                                # top-view half sizes (along, across)
+              "housing": (P.HOUSING["size"][0] / 2000, P.HOUSING["size"][1] / 2000),
+              "shaft": (P.SHAFT["length"] / 2000, P.SHAFT["d"] / 2000),
+              "bolt": ((P.BOLT["length"] + P.BOLT["head_h"]) / 2000, P.BOLT["head_af"] / 2000)}
+SLIDE_GAPS = (0.0015, 0.001)        # m between the pushing finger and the part before the push (1 mm if 1.5 is tight)
+
+
+def half_extent(known, yaw, n):
+    """Half the part's top-view extent along unit vector n (round parts: the radius; the housing: its block)."""
+    hb = SLIDE_HALF[known]
+    if hb is None:
+        return GEOM[known]["width"] / 2
+    ax = np.array([np.cos(yaw), np.sin(yaw)])
+    return hb[0] * abs(ax @ n) + hb[1] * abs(ax[0] * n[1] - ax[1] * n[0])
+
+
+def slide_from_wall(cell, refiner, rng, est, known, res):
+    """A part pushed into a rack corner, too close to the walls for the fingers to get round it: with the fingers
+    wide open and lined up with the push, set one finger down in the gap between the part and a wall (the other lands
+    clear of the part on the far side) and push the part towards the compartment centre. Push directions tried: to
+    the centre, then along each axis. True if a push was made."""
+    from perception.estimator import rack_compartment
+    if known not in SLIDE_HALF:
+        return False
+    c = np.asarray(est["pos"][:2], float)
+    box = rack_compartment(c)
+    if box is None:
+        return False
+    to_c = box[1] - c
+    dirs = [to_c / (np.linalg.norm(to_c) + 1e-9)] + [np.array(v, float) for v in
+                                                      ((np.sign(to_c[0]) or 1.0, 0), (0, np.sign(to_c[1]) or 1.0))]
+    if SLIDE_HALF[known] is not None:                                       # a block: first across its narrow side
+        across = np.array([-np.sin(est["yaw"]), np.cos(est["yaw"])])
+        dirs.insert(0, across * (np.sign(across @ to_c) or 1.0))
+    opening = MAX_OPEN; t = P.GRIPPER["finger_t"] / 1000
+    z = MIN_TCP_Z + 0.001                                                    # finger tips ~3 mm above the floor
+    ign = set(cell.part_body.values())
+    cell.set_gripper(opening, 0.3)
+    shifts = (0.0, 0.005, -0.005, 0.01, -0.01) if SLIDE_HALF[known] is not None else (0.0,)
+    for n, gap, shift in ((n, gap, sh) for n in dirs for gap in SLIDE_GAPS for sh in shifts):
+        e_back, e_front = half_extent(known, est["yaw"], -n), half_extent(known, est["yaw"], n)
+        if e_back + e_front + 2 * gap > opening:
+            continue                                                         # the far finger would land on the part
+        stroke = float(to_c @ n) + gap
+        tcp0 = c - n * (e_back + gap) + n * opening / 2                    # back finger's inner face just behind it
+        tcp0 = tcp0 + shift * np.array([-n[1], n[0]])                      # off-centre along a flat face (corners)
+        ang = np.arctan2(n[1], n[0])
+        while stroke > 0.006 and not fingers_clear(cell, np.r_[tcp0 + n * stroke, z], ang, opening):
+            stroke -= 0.002
+        if stroke <= 0.006 or not fingers_clear(cell, np.r_[tcp0, z], ang, opening):
+            continue
+        tcp1 = tcp0 + n * stroke
+        for turn in (0.0, np.pi):
+            mat = down_pose_matrix(ang + turn)
+            q_hi, ep, er = cell.plan_ik([tcp0[0], tcp0[1], HOVER_Z], mat)
+            if ep > 0.002 or er > 0.03 or not cell.ik.path_free(cell.d.qpos, cell.q_cmd, q_hi, n=20):
+                continue
+            down = straight(cell, [tcp0[0], tcp0[1], z], mat, 0.6, q_start=q_hi, ignore=ign)
+            if not down:
+                continue
+            q_end, ep, _ = cell.plan_ik([tcp1[0], tcp1[1], z], mat, q0=down[-1], ignore=ign)
+            push = straight(cell, [tcp1[0], tcp1[1], z], mat, 0.6, q_start=down[-1], ignore=ign,
+                            q_goal=q_end if ep < 0.002 else None)
+            if push:
+                break
+        else:
+            continue
+        cell.phase = "re-pick: no room for the fingers, slide the part out of the corner"
+        cell.move_joint(q_hi, 0.8)
+        cell.follow(down); cell.follow(push)
+        vertical(cell, [tcp1[0], tcp1[1], HOVER_Z], mat, 0.5, q_hi)
+        res["slid"] = res.get("slid", 0) + 1
+        return True
+    return False
+
+
+def wrist_refine_rack(cell, refiner, rng, est):
+    """Camera-centred wrist look at a part in the rack, then the refined estimate (None if not found)."""
+    for ang in (0.0, np.pi / 2, np.pi / 4, -np.pi / 4):
+        q_look = look_pose(cell, est["pos"][:2], down_pose_matrix(ang), cell.q_cmd)
+        if q_look is not None:
+            break
+    else:
+        return None
+    cell.phase = "re-pick: wrist camera"
+    cell.move_joint(q_look, 1.0)
+    cell.wait(SETTLE + PERCEPTION_S)
+    return refiner.refine(cell, rng, est, region="rack")
+
+
+def repick(cell, refiner, rng, name, known, g, est, sx, sy, res):
+    """Pick a misplaced part out of a rack compartment and put it into its own: the same steps as on the belt
+    (camera-centred wrist look, grasp with the fingers clear of the walls, pad-force check, lift), then the same
+    placement; if no grasp fits (part in a corner), first slide it out. True if it was put down in its compartment."""
+    cell.phase = "re-pick: look at the part in the other compartment"
+    est2 = wrist_refine_rack(cell, refiner, rng, est)
+    if est2 is None:
+        cell.repick_fail = "wrist refine failed"; return False
+    cell.set_gripper(min(g["width"] + 0.012, MAX_OPEN), 0.3)
+    plan = choose_grasp(cell, name, None, rng, est2)
+    if plan is None:
+        if not slide_from_wall(cell, refiner, rng, est2, known, res):
+            cell.repick_fail = "no grasp, no slide"; return False
+        est2 = wrist_refine_rack(cell, refiner, rng, est2)
+        cell.set_gripper(min(g["width"] + 0.012, MAX_OPEN), 0.3)
+        plan = None if est2 is None else choose_grasp(cell, name, None, rng, est2)
+        if plan is None:
+            cell.repick_fail = "no grasp after slide"; return False
+    est, (tcp, ang, mat, q_hover, descent) = est2, plan
+    cell.set_gripper(grasp_opening(cell, g, tcp, ang) or min(g["width"] + 0.03, MAX_OPEN), 0.0)
+    cell.move_joint(q_hover, 0.5)
+    cell.phase = "re-pick: grasp"
+    cell.follow(descent)
+    cell.wait(SETTLE)
+    cell.set_gripper(0.0, 0.5)
+    if cell.pad_forces()[0] < GRIP_FORCE_MIN or cell.finger_opening() < CLOSED_FRAC * g["width"]:
+        cell.repick_fail = "grasp missed"
+        cell.set_gripper(MAX_OPEN, 0.3); vertical(cell, [tcp[0], tcp[1], HOVER_Z], mat, 0.6, q_hover); return False
+    cell.phase = "re-pick: lift"
+    vertical(cell, [tcp[0], tcp[1], HOVER_Z], mat, 0.7, q_hover)
+    if cell.pad_forces()[0] < GRIP_FORCE_MIN:
+        cell.repick_fail = "dropped on lift"; cell.set_gripper(MAX_OPEN, 0.3); return False
+    off = mat.T @ (np.asarray(est["pos"], float) - tcp); off[1] = 0.0
+    placed = plan_place(cell, name, g, ang, off, sx, sy)
+    if placed is None:
+        cell.repick_fail = "no place plan"; cell.set_gripper(MAX_OPEN, 0.3); return False
+    plan_t, plan_d, ptcp, pm = placed
+    cell.phase = "re-pick: into its own compartment"
+    cell.follow(plan_t); cell.follow(plan_d)
+    cell.wait(SETTLE)
+    cell.set_gripper(min(g["width"] + 0.02, MAX_OPEN), 0.35)
+    vertical(cell, [ptcp[0], ptcp[1], HOVER_Z], pm, 0.6, plan_t[-1])
+    return True
+
+
+def plan_place(cell, name, g, ang, off, sx, sy):
+    """Transfer and placement plan for a held part (as in pick_and_place): straight line at hover height to above the
+    compartment, then straight down. None if no finger angle works."""
+    if g["axis"] == "any":
+        cands = [wrap_half_pi(ang) + k * np.pi / 6 for k in range(-3, 3)]
+    else:
+        cands = [0.0, np.pi / 2, -np.pi / 2, np.pi]
+    cands = sorted(cands, key=lambda a: abs(wrap_half_pi(a - ang)))
+    target_part = np.array([sx, sy, P.SURFACE_Z + g["half_h"] + 0.004])
+    ign = {cell.part_body[name]}
+    for a in cands:
+        pm = down_pose_matrix(a)
+        ptcp = target_part - pm @ off
+        ptcp[2] = max(ptcp[2], MIN_TCP_Z)
+        hover = [ptcp[0], ptcp[1], HOVER_Z]
+        plan_t = cell.plan_linear(hover, pm, TRANSFER_S, ignore=ign)
+        if plan_t is None:                                                  # two straight legs via the ready point
+            leg1 = cell.plan_linear(READY[0], down_pose_matrix(READY[1]), TRANSFER_S * 0.6, ignore=ign)
+            leg2 = leg1 and cell.plan_linear(hover, pm, TRANSFER_S * 0.6, q_start=leg1[-1], ignore=ign)
+            plan_t = leg1 + leg2 if leg2 else None
+        if plan_t is None:                                                  # a joint move to above the compartment
+            q_h, ep, er = cell.plan_ik(hover, pm, ignore=ign)
+            if ep < 0.002 and er < 0.03 and cell.ik.path_free(cell.d.qpos, cell.q_cmd, q_h, n=30, ignore=ign):
+                from sim.cell import CTRL_DT, min_jerk
+                q0, n = cell.q_cmd.copy(), int(round(TRANSFER_S / CTRL_DT))
+                plan_t = [q0 + min_jerk(k / n) * (q_h - q0) for k in range(1, n + 1)]
+        if plan_t is None:
+            continue
+        q_low, ep, _ = cell.plan_ik(ptcp, pm, q0=plan_t[-1], ignore=ign)
+        plan_d = straight(cell, ptcp, pm, 0.8, q_goal=q_low if ep < 0.002 else None, q_start=plan_t[-1], ignore=ign)
+        if plan_d is not None:
+            return plan_t, plan_d, ptcp, pm
+    return None
 
 
 FOOTPRINT_MM2 = {"gear": 1160.0, "bearing": 1420.0, "shaft": 1440.0, "bolt": 620.0, "housing": 1925.0}   # top view, CAD
