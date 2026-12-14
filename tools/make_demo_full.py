@@ -2,9 +2,10 @@
 learned grasp, faults and recovery. Live segments run the real task code; every number on a results card is read
 from the result files (results/*.txt) and labelled Sim or Calc.
 
-    uv run python tools/make_demo_full.py      -> out/demo_full.mp4   (about 6 min of video, ~15 min to render)
+    uv run python tools/make_demo_full.py      -> out/demo_full.mp4   (about 6.5 min of video, ~30 min to render)
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -12,13 +13,75 @@ import sys
 import numpy as np
 import mujoco
 import imageio.v2 as iio
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from cad import params as P  # noqa: E402
-from tools.make_demo import (W, H, FPS, F_T, F_H, F_B, F_S, BELT_SPEEDUP, card, slide, hold,  # noqa: E402
-                             pdf_page_png, results_text)
+
+W, H, FPS = 1280, 720, 25
+FONT_DIR = os.path.join(os.path.dirname(__import__("matplotlib").__file__), "mpl-data", "fonts", "ttf")
+BELT_SPEEDUP = 4                       # belt travel is shown faster; the robot's motion is real time
+
+
+def font(size, bold=False):
+    return ImageFont.truetype(os.path.join(FONT_DIR, "DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"), size)
+
+
+F_T, F_H, F_B, F_S = font(44, True), font(26, True), font(22), font(17)
+
+
+def card(lines, bg=(18, 22, 30)):
+    """A text card: lines of (text, font, colour)."""
+    img = Image.new("RGB", (W, H), bg); d = ImageDraw.Draw(img)
+    y = H // 2 - sum(f.size + 18 for _, f, _ in lines) // 2
+    for text, f, col in lines:
+        w = d.textlength(text, font=f)
+        d.text(((W - w) / 2, y), text, font=f, fill=col); y += f.size + 18
+    return np.asarray(img)
+
+
+def slide(path, title, caption):
+    """A still (drawing page, plot) letterboxed into the frame, with a title bar and a caption."""
+    img = Image.new("RGB", (W, H), (245, 245, 245))
+    pic = Image.open(path).convert("RGB")
+    box_w, box_h = W - 60, H - 150
+    s = min(box_w / pic.width, box_h / pic.height)
+    pic = pic.resize((int(pic.width * s), int(pic.height * s)), Image.LANCZOS)
+    img.paste(pic, ((W - pic.width) // 2, 70 + (box_h - pic.height) // 2))
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 56], fill=(18, 22, 30)); d.text((24, 13), title, font=F_H, fill=(255, 255, 255))
+    d.text((24, H - 60), caption, font=F_B, fill=(30, 30, 30))
+    return np.asarray(img)
+
+
+def hold(writer, frame, seconds):
+    for _ in range(int(seconds * FPS)):
+        writer.append_data(frame)
+
+
+def pdf_page_png(pdf, png, width=1800):
+    import pymupdf
+    page = pymupdf.open(pdf)[0]
+    page.get_pixmap(matrix=pymupdf.Matrix(width / page.rect.width, width / page.rect.width)).save(png)
+    return png
+
+
+def results_text():
+    txt = open(os.path.join(ROOT, "results", "pick_place_ground_truth.txt")).read()
+    allrow = re.search(r"all\s+(\d+)/(\d+)\s+([\d.]+)-([\d.]+) %", txt)
+    err = re.search(r"median ([\d.]+) mm, 95th percentile ([\d.]+) mm, max ([\d.]+) mm", txt)
+    cyc = re.search(r"placed parts: median ([\d.]+) s", txt)
+    loads = json.load(open(os.path.join(ROOT, "results", "sim_loads.json")))
+    calc = json.load(open(os.path.join(ROOT, "results", "calc.json")))
+    fea = json.load(open(os.path.join(ROOT, "results", "fea_finger.json")))
+    mp = json.load(open(os.path.join(ROOT, "cad", "mass_properties.json")))
+    return dict(placed=allrow.group(1), total=allrow.group(2), ci=f"{allrow.group(3)}-{allrow.group(4)} %",
+                err_med=err.group(1), err_95=err.group(2), cycle=cyc.group(1),
+                wrist=max(loads["wrist_torque_nm"].values()), checks=sum(v.get("ok", False) for v in calc.values()
+                                                                          if isinstance(v, dict)),
+                fea_vm=fea["vm_max_mpa"], fea_margin=fea["margin_to_yield"], mass=mp["total_kg"] * 1000)
+
 
 WHITE, GREY, ACCENT, GREEN, RED = (255, 255, 255), (170, 180, 195), (255, 210, 120), (140, 230, 140), (255, 120, 110)
 # what each step of the task means, in plain words (first match on the robot's own step label)
@@ -323,7 +386,6 @@ def gripper_closeup():
     cell = Cell(); start_episode(cell)
     m, d = cell.m, cell.d
     g = d.xpos[m.body("gripper").id]; cam_p = d.cam_xpos[m.camera("wrist_cam").id]
-    tip = (d.xpos[m.body("finger_left").id] + d.xpos[m.body("finger_right").id]) / 2
     tcp, _ = cell.tcp()
     cam = mujoco.MjvCamera(); cam.type = mujoco.mjtCamera.mjCAMERA_FREE
     cam.lookat[:] = (g + tcp) / 2; cam.distance = 0.42; cam.azimuth = 200; cam.elevation = -12

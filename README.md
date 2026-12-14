@@ -428,7 +428,6 @@ uv run python sim/scene.py                        # builds and checks the scene
 uv run python tools/run_trials.py --episodes 500  # -> results/pick_place_ground_truth.*  (about 6 min on 8 cores)
 uv run python tools/sim_loads.py                  # -> results/sim_loads.json
 uv run python tools/reachability.py               # -> results/reachability.*
-uv run python tools/make_demo.py                  # -> out/demo_milestone1.mp4
 uv run python tools/make_demo_full.py             # -> out/demo_full.mp4 (phases 1-7, about 6.5 min of video)
 ```
 
