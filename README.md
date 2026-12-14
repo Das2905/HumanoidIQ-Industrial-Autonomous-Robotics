@@ -16,7 +16,10 @@ a part is in the wrong compartment.
 > Every number below is either **Calc** (hand calculation from the CAD and catalogue data) or **Sim** (simulation:
 > FEA or MuJoCo). Nothing has been built or measured on hardware.
 
-![Pick-and-place in the simulation](docs/images/pick_place.gif)
+![A gear slips out of the grip, lands on its edge, is pushed flat, picked again and placed](docs/images/pick_place.gif)
+
+*A forced slip and its recovery (Sim, 3x speed): the pad force sensors notice the lost gear, the belt brings it back,
+the robot pushes the gear flat from its edge, grasps it again and places it in its compartment.*
 
 Full demo video (6:21, the gripper design and all seven steps, from pick-and-place to fault recovery):
 [Milestone 2 release](https://github.com/Das2905/HumanoidIQ-Industrial-Autonomous-Robotics/releases/tag/milestone-2).
