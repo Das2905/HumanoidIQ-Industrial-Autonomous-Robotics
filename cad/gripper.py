@@ -4,7 +4,8 @@ Every part is modelled in the gripper frame (mm): x along the gripper axis from 
 finger travel, z up when the gripper points forward. Moving parts are built for one jaw position q: the distance of
 that jaw's pad face from the centre plane (q = opening / 2); side +1 is the left jaw (+y), -1 the right jaw.
 
-Static group (one body in the simulation): flange, housing, cover, bearing blocks, lead screw, gears, gearmotor, rail.
+Static group (one body in the simulation): flange, housing, cover, bearing blocks, lead screw, gears, gearmotor, rail,
+wrist camera (Intel RealSense D405) and its bracket.
 Moving group per side: carriage, jaw, nut slider, pad.
 """
 import math
@@ -29,8 +30,9 @@ MATERIAL = {
     "gear": ("POM-C", 1410), "rail": ("steel (MGN9, bought)", 7850), "carriage": ("steel (MGN9C, bought)", 7850),
     "jaw": ("EN AW-7075 T6", 2810), "nut_slider": ("CuSn7 bronze", 8800), "pad": ("NBR 70 Shore A", 1200),
     "gearmotor": ("bought, maxon DCX 16 L + GPX 16 3.9:1", None),
+    "camera_bracket": ("EN AW-6082 T6", 2700), "camera": ("bought, Intel RealSense D405", None),
 }
-BOUGHT_MASS_KG = {"gearmotor": D["motor_mass_kg"], "carriage": R["carriage_mass_kg"],    # MGN9C: HIWIN catalogue
+BOUGHT_MASS_KG = {"camera": P.WRIST_CAM["mass_kg"], "gearmotor": D["motor_mass_kg"], "carriage": R["carriage_mass_kg"],    # MGN9C: HIWIN catalogue
                   "rail": R["mass_kg_per_m"] * (2 * HALF_W - 4) / 1000}              # MGN9 rail (catalogue nominal)
 
 
@@ -116,7 +118,44 @@ def cover():
     c = box(X0_HOUSING, X1_HOUSING, -HALF_W, HALF_W, Z_TOP, G["palm"][2] / 2)
     for x, y in COVER_HOLES:
         c -= Pos(x, y, Z_TOP - 1) * Cylinder(1.2, 5, align=MIN)
+    for x, y in P.WRIST_CAM["bracket_screws"]:                              # M3 tapped through, camera bracket
+        c -= Pos(x, y, Z_TOP - 1) * Cylinder(1.25, 5, align=MIN)
     return c
+
+
+# ------------------------------------------------------------------ wrist camera and its bracket
+CAM = P.WRIST_CAM
+
+
+def camera():
+    """Intel RealSense D405, simplified: the 42 x 42 x 23 mm body with rounded edges, the two lens windows of the
+    18 mm stereo pair on the front face, and the two M3 threads on the back (bought part, catalogue mass)."""
+    x0, x1, y0, y1, z0, z1 = P.wrist_cam_box_mm()
+    body = box(x0, x1, y0, y1, z0, z1)
+    body = fillet([e for e in body.edges() if abs((e.end_point() - e.start_point()).X) > 1], 3.0)
+    zc = (z0 + z1) / 2
+    for y in (9.0, -9.0):                                                   # lens windows, 0.5 mm recessed
+        body -= cyl_x(3.0, x1 - 0.5, x1 + 1, y, zc)
+    for dy in (CAM["back_m3"][0] / 2, -CAM["back_m3"][0] / 2):
+        body -= cyl_x(1.25, x0 - 1, x0 + CAM["m3_depth"], dy, zc + CAM["back_m3"][1])
+    return body
+
+
+def camera_bracket():
+    """L-bracket, machined from EN AW-6082 T6 (3 mm walls): base plate on the cover (2 x M3 into the cover), upright behind the camera
+    (2 x M3 into the camera's back threads). The camera rests on the base plate."""
+    x0, x1, y0, y1, z0, z1 = P.wrist_cam_box_mm()
+    t = CAM["bracket_t"]; zb = G["palm"][2] / 2
+    base = box(CAM["bracket_x"][0], CAM["bracket_x"][1], y0, y1, zb, zb + t)
+    upright = box(x0 - t, x0, y0, y1, zb + t, z1 - 6)
+    br = base + upright                                                     # machined: sharp inside corner,
+                                                                            # so the camera sits flush in it
+    for x, y in CAM["bracket_screws"]:
+        br -= Pos(x, y, zb - 1) * Cylinder(1.7, t + 2, align=MIN)
+    zc = (z0 + z1) / 2
+    for dy in (CAM["back_m3"][0] / 2, -CAM["back_m3"][0] / 2):
+        br -= cyl_x(1.7, x0 - t - 1, x0 + 1, dy, zc + CAM["back_m3"][1])
+    return br
 
 
 def bearing_block(side):
@@ -245,7 +284,8 @@ def pad(q, side=1):
 def static_parts():
     return {"flange": flange(), "housing": housing(), "cover": cover(), "bearing_block_l": bearing_block(1),
             "bearing_block_r": bearing_block(-1), "lead_screw": lead_screw(), "gear_screw": gear(D["screw_x"]),
-            "gear_motor": gear(D["motor_x"]), "gearmotor": gearmotor(), "motor_plate": motor_plate(), "rail": rail()}
+            "gear_motor": gear(D["motor_x"]), "gearmotor": gearmotor(), "motor_plate": motor_plate(), "rail": rail(),
+            "camera_bracket": camera_bracket(), "camera": camera()}
 
 
 def moving_parts(q, side):
@@ -277,12 +317,27 @@ def assembly(opening_mm=None):
 
 
 def mass_properties(q=0.0):
-    """Mass and centre of mass (gripper frame, m) of the static group and of one jaw group at pad position q (mm)."""
+    """Mass, centre of mass (gripper frame, m), part rows and inertia tensor about the centre of mass
+    (kg*m^2, [Ixx, Iyy, Izz, Ixy, Ixz, Iyz]) of the static group and of one jaw group at pad position q (mm).
+    Each part is taken as homogeneous; a bought part's mass is spread over its CAD volume."""
+    from OCP.BRepGProp import BRepGProp
+    from OCP.GProp import GProp_GProps
     def group(parts):
-        m = 0.0; mc = [0.0, 0.0, 0.0]; rows = []
+        m = 0.0; mc = [0.0, 0.0, 0.0]; rows = []; own = []
         for n, p in parts.items():
             mi = mass_kg(n, p); c = p.center()                              # volume centre (homogeneous parts)
             m += mi; mc = [mc[i] + mi * (c.X, c.Y, c.Z)[i] / 1000 for i in range(3)]
             rows.append((n, MATERIAL[material_of(n)][0], mi))
-        return m, [v / m for v in mc], rows
+            g = GProp_GProps(); BRepGProp.VolumeProperties_s(p.wrapped, g)
+            M = g.MatrixOfInertia(); k = mi / g.Mass() * 1e-6               # mm^5 (unit density) -> kg*m^2
+            own.append((mi, [c.X / 1000, c.Y / 1000, c.Z / 1000],
+                        [[M.Value(i, j) * k for j in (1, 2, 3)] for i in (1, 2, 3)]))
+        com = [v / m for v in mc]
+        I = [[0.0] * 3 for _ in range(3)]
+        for mi, c, Ic in own:                                               # parallel axis theorem
+            d = [c[i] - com[i] for i in range(3)]; dd = sum(v * v for v in d)
+            for i in range(3):
+                for j in range(3):
+                    I[i][j] += Ic[i][j] + mi * ((dd if i == j else 0.0) - d[i] * d[j])
+        return m, com, rows, [I[0][0], I[1][1], I[2][2], I[0][1], I[0][2], I[1][2]]
     return {"static": group(static_parts()), "jaw_left": group(moving_parts(q, 1)), "jaw_right": group(moving_parts(q, -1))}

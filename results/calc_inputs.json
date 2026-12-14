@@ -50,7 +50,9 @@
    "right_wrist_roll_joint": 25.0,
    "right_wrist_pitch_joint": 5.0,
    "right_wrist_yaw_joint": 5.0
-  }
+  },
+  "hover_z": 0.88,
+  "check_tcp_z": 1.02
  },
  "note": "from the MuJoCo scene (sim/scene.py); used when sim/ is absent"
 }

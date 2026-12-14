@@ -70,11 +70,12 @@ def main():
     ax.plot(st, [100 * r["eval_success"] for r in c], color=BLUE, lw=2, marker="o", ms=4)
     ax.annotate("behaviour cloning only", (0, 100 * c[0]["eval_success"]), xytext=(6, -14),
                 textcoords="offset points", fontsize=8.5, color=INK)
-    ax.annotate("first SAC updates", (st[1], 100 * c[1]["eval_success"]), xytext=(8, -2),
+    ax.annotate("first SAC updates", (st[1], 100 * c[1]["eval_success"]), xytext=(8, 12),
                 textcoords="offset points", fontsize=8.5, color=INK)
-    k = next(i for i, r in enumerate(c) if r["eval_success"] >= 1.0)
-    best_marker(ax, st[k], 100.0, f"kept: {st[k]:.0f}k steps", dy=-24)
-    ax.set_ylim(50, 103)
+    best = max(r["eval_success"] for r in c)
+    k = next(i for i, r in enumerate(c) if r["eval_success"] >= best)        # the first best test is the one kept
+    best_marker(ax, st[k], 100 * best, f"kept: {st[k]:.0f}k steps ({100 * best:.0f} %)", dy=-24)
+    ax.set_ylim(min(50, 100 * min(r["eval_success"] for r in c)) - 3, 103)
     style(ax, "SAC grasp policy: grasps that hold after the lift", "training steps (thousands)",
           f"success, % ({200} test episodes)")
 

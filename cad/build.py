@@ -4,7 +4,7 @@ Writes, in millimetres:
   cad/step/<part>.step                     every part, for Fusion 360 or any CAD tool
   cad/step/workstation_assembly.step       conveyor, rack, inspection station and bin placed in the layout
   cad/step/gripper/<part>.step, cad/step/gripper_assembly.step   the gripper (cad/gripper.py)
-  cad/mass_properties.json                 gripper masses and centres of mass from the CAD
+  cad/mass_properties.json                 gripper masses, centres of mass and inertia tensors from the CAD
   sim/assets/<part>.stl                    meshes for MuJoCo (scaled to metres in sim/scene.py)
 
 Frames: components are centred on their own geometric centre and lie as they do on the belt (gear, bearing and
@@ -197,12 +197,15 @@ def gripper_outputs():
     for name, part in parts.items():
         export_step(part, os.path.join(STEP_DIR, "gripper", f"{name}.step"))
     export_step(Compound(children=list(parts.values())), os.path.join(STEP_DIR, "gripper_assembly.step"))
-    export_stl(Compound(children=list(GR.static_parts().values())), os.path.join(STL_DIR, "gripper_palm.stl"), tolerance=0.05)
+    st = GR.static_parts(); cam = st.pop("camera")                         # the camera gets its own colour
+    export_stl(Compound(children=list(st.values())), os.path.join(STL_DIR, "gripper_palm.stl"), tolerance=0.05)
+    export_stl(cam, os.path.join(STL_DIR, "wrist_camera.stl"), tolerance=0.05)
     for side, tag in ((1, "left"), (-1, "right")):
         export_stl(Compound(children=list(GR.moving_parts(0.0, side).values())), os.path.join(STL_DIR, f"finger_{tag}.stl"),
                    tolerance=0.05)
     mp = GR.mass_properties(0.0)
-    out = {k: {"mass_kg": v[0], "com_m": v[1], "parts": [{"part": n, "material": mat, "mass_kg": m} for n, mat, m in v[2]]}
+    out = {k: {"mass_kg": v[0], "com_m": v[1], "inertia_kgm2": v[3],
+               "parts": [{"part": n, "material": mat, "mass_kg": m} for n, mat, m in v[2]]}
            for k, v in mp.items()}
     out["total_kg"] = sum(v[0] for v in mp.values())
     with open(os.path.join(HERE, "mass_properties.json"), "w") as f:

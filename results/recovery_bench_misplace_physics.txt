@@ -3,20 +3,20 @@ up to 2 retries; PartNet + wrist camera. 95 % intervals are Wilson score interva
 Physics randomized per episode: pad_mu x0.75-1.25, part_mu x0.67-1.33, belt_mu x0.67-1.33, fixture_mu x0.67-1.33, part_mass x0.85-1.15, contact_soft x0.5-2.0
 
 part          placed         95 % CI  check: ok / second look / re-picked (slid) / flagged   silent
-gear        99/100    94.6- 99.8 %           0 /   0 /  99 ( 2) /   1         0
+gear       100/100    96.3-100.0 %           0 /   0 / 100 ( 2) /   0         0
 bearing    100/100    96.3-100.0 %           0 /   0 / 100 ( 4) /   0         0
-shaft       97/100    91.5- 99.0 %           0 /   0 /  96 ( 1) /   4         0
+shaft       99/100    94.6- 99.8 %           0 /   0 /  98 ( 0) /   2         0
 bolt        99/100    94.6- 99.8 %           0 /   0 /  99 ( 0) /   1         0
-housing     96/100    90.2- 98.4 %           0 /   0 /  96 (24) /   4         0
-all        491/500    96.6- 99.1 %
+housing     94/100    87.5- 97.2 %           0 /   0 /  94 (25) /   6         0
+all        492/500    96.9- 99.2 %
 
 success by physics factor (lower / upper half of its range):
-  pad_mu        x0.75-1.00:  237/245   96.7 %   x1.00-1.25:  254/255   99.6 %
-  part_mu       x0.67-1.00:  224/225   99.6 %   x1.00-1.33:  267/275   97.1 %
-  belt_mu       x0.67-1.00:  175/180   97.2 %   x1.00-1.33:  316/320   98.8 %
-  fixture_mu    x0.67-1.00:  224/230   97.4 %   x1.00-1.33:  267/270   98.9 %
-  part_mass     x0.85-1.00:  227/230   98.7 %   x1.00-1.15:  264/270   97.8 %
-  contact_soft  x0.50-1.25:  188/190   98.9 %   x1.25-2.00:  303/310   97.7 %
+  pad_mu        x0.75-1.00:  238/245   97.1 %   x1.00-1.25:  254/255   99.6 %
+  part_mu       x0.67-1.00:  223/225   99.1 %   x1.00-1.33:  269/275   97.8 %
+  belt_mu       x0.67-1.00:  175/180   97.2 %   x1.00-1.33:  317/320   99.1 %
+  fixture_mu    x0.67-1.00:  226/230   98.3 %   x1.00-1.33:  266/270   98.5 %
+  part_mass     x0.85-1.00:  228/230   99.1 %   x1.00-1.15:  264/270   97.8 %
+  contact_soft  x0.50-1.25:  190/190  100.0 %   x1.25-2.00:  302/310   97.4 %
 
-robot cycle time of a recovered part: median 20.7 s, max 31.5 s
-simulated in 317 s wall time on 5 processes
+robot cycle time of a recovered part: median 20.7 s, max 36.0 s
+simulated in 295 s wall time on 5 processes

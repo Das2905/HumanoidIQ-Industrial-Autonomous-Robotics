@@ -1,33 +1,33 @@
 {
  "part_acc_mps2": {
-  "bolt": 4.532411413214924,
-  "shaft": 4.087338520798303,
-  "bearing": 1.4331506118657853,
-  "housing": 2.343391226772519,
-  "gear": 8.906536747037356
+  "bolt": 4.518815363395288,
+  "shaft": 4.065586820238503,
+  "bearing": 1.411415835061592,
+  "housing": 2.279928648931705,
+  "gear": 8.688967270488178
  },
  "pad_force_n": {
-  "bolt": 39.99999991043821,
-  "shaft": 40.000002919231804,
-  "bearing": 39.99999179867642,
-  "housing": 40.31931344776322,
-  "gear": 40.00000500968598
+  "bolt": 39.99999681605287,
+  "shaft": 39.99998137726449,
+  "bearing": 39.99999698450986,
+  "housing": 40.317255312946216,
+  "gear": 40.000000784652535
  },
  "wrist_torque_nm": {
-  "right_wrist_roll_joint": 1.0604416757440447,
-  "right_wrist_pitch_joint": 0.7721785045265506,
-  "right_wrist_yaw_joint": 1.0580791820736408
+  "right_wrist_roll_joint": 1.1286102515061316,
+  "right_wrist_pitch_joint": 0.8124364371016668,
+  "right_wrist_yaw_joint": 1.1048738316318918
  },
  "gripper_drive_n": 80.0,
  "wrist_torque_p99_nm": {
-  "right_wrist_roll_joint": 0.7080966628139356,
-  "right_wrist_pitch_joint": 0.4045504405078633,
-  "right_wrist_yaw_joint": 0.39485792023851884
+  "right_wrist_roll_joint": 0.7426887522127881,
+  "right_wrist_pitch_joint": 0.41988405452605426,
+  "right_wrist_yaw_joint": 0.40176321223245337
  },
  "wrist_torque_median_nm": {
-  "right_wrist_roll_joint": 0.30970982328496177,
-  "right_wrist_pitch_joint": 0.019554722368610555,
-  "right_wrist_yaw_joint": 0.03807204993563573
+  "right_wrist_roll_joint": 0.3206358770239177,
+  "right_wrist_pitch_joint": 0.04803796528011617,
+  "right_wrist_yaw_joint": 0.037853754956813646
  },
  "wrist_limit_nm": {
   "right_wrist_roll_joint": 25.0,

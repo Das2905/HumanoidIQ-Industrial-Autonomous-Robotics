@@ -298,9 +298,16 @@ def cover(pdf):
     s.dim("h", F, (X0, -65.5, 28), (X0, 65.5, 28), 8)
     s.dim("v", F, (9.5, -HW, 28), (43.5, -HW, 28), -8)
     s.note(F, (9.5, 65.5, 28), "4x Ø2.4 THRU", 20, 12)
+    bs = P.WRIST_CAM["bracket_screws"]
+    for x, y in bs:
+        s.centre_cross(F, (x, y, 28), 1.5)
+    s.note(F, (bs[0][0], bs[0][1], 28), "2x M3-6H THRU (bracket)", to=(205, 118))
     s.dim("v", T, (X1, HW, GR.Z_TOP), (X1, HW, 28), 8)
     s.label(F, "from above", 30); s.label(T, "front", -12)
-    s.notes(30, 70, ["Anodise clear, 10 µm.", "Fixed with 4 x M2 x 6 ISO 14583 into the housing corners."])
+    s.notes(30, 70, ["Anodise clear, 10 µm.", "Fixed with 4 x M2 x 6 ISO 14583 into the housing corners.",
+                     f"M3 holes for the camera bracket HIQ-G-012: {bs[0][0] - X0:.0f} from the back edge, "
+                     f"±{abs(bs[0][1]):.0f} from the centre line.",
+                     "Camera bracket: 2 x M3 x 6 ISO 4762 into the tapped holes, 0.5 N*m, thread locker."])
     s.title_block("Cover", "HIQ-G-003", "EN AW-6082 T6", mass_of("cover"), "1:1")
     s.save(pdf, "HIQ-G-003_cover")
 
@@ -478,6 +485,44 @@ def motor_plate(pdf):
     s.save(pdf, "HIQ-G-011_motor_plate")
 
 
+def camera_bracket(pdf):
+    s = Sheet("A3"); part = GR.camera_bracket(); lo, hi, c, size = bbox(part); k = 2.0
+    V = first_angle((0, 1, 0), (0, 0, 1), (110, 185), k, c, 24, size)
+    for v in V.values():
+        s.shape(part, v)
+    F, T, L = V["F"], V["T"], V["L"]
+    C = P.WRIST_CAM; t = C["bracket_t"]; bx0, bx1 = C["bracket_x"]
+    x0, x1, y0, y1, z0, z1 = P.wrist_cam_box_mm(); zb = z0 - t; ux0, zt = x0 - t, z1 - 6
+    zc = (z0 + z1) / 2 + C["back_m3"][1]
+    s.dim("h", F, (bx0, y0, zb), (bx1, y0, zb), -8)
+    s.dim("v", F, (bx0, y0, zb), (bx0, y0, z0), -8)
+    s.dim("v", F, (bx0, y0, zb), (ux0, y0, zt), -20)
+    s.dim("h", F, (bx0, y0, z0), (ux0, y0, zt), 8)
+    s.dim("h", F, (ux0, y0, zt), (x0, y0, zt), 16)
+    s.dim("h", F, (x0, y0, z0), (bx1, y0, z0), 8)
+    s.dim("v", T, (bx1, y0, z0), (bx1, y1, z0), 8)
+    for i, (x, y) in enumerate(C["bracket_screws"]):
+        s.centre_cross(T, (x, y, z0), 1.7)
+    for dy in (C["back_m3"][0] / 2, -C["back_m3"][0] / 2):
+        s.centre_cross(L, (ux0, dy, zc), 1.7)
+    s.note(T, (C["bracket_screws"][0][0], C["bracket_screws"][0][1], z0), "2x Ø3.4 THRU (A)", to=(30, 128))
+    s.note(L, (ux0, C["back_m3"][0] / 2, zc), "2x Ø3.4 THRU (B)", to=(260, 250))
+    s.label(F, "front (seen from the left of the gripper)", k * size[2] / 2 + 28)
+    s.label(L, "from behind", k * size[2] / 2 + 28); s.label(T, "from above", -k * size[1] / 2 - 10)
+    rows = [[f"A{i + 1}", "base", "Ø3.4 THRU", f"{x - bx0:.1f}", f"{y:+.1f}", "-"]
+            for i, (x, y) in enumerate(C["bracket_screws"])]
+    rows += [[f"B{i + 1}", "upright", "Ø3.4 THRU", "-", f"{dy:+.1f}", f"{zc - zb:.1f}"]
+             for i, dy in enumerate((C["back_m3"][0] / 2, -C["back_m3"][0] / 2))]
+    s.table(250, 200, ["hole", "face", "size", "x", "y", "z"], rows, [10, 16, 20, 12, 13, 13])
+    s.notes(250, 160, ["Hole table: x from the back edge of the base, y from the centre line, z from the underside.",
+                       "Holes B to suit the D405 back threads, 25 mm apart (ASSUMED): check on the Intel drawing.",
+                       "Inside corner sharp: the camera seats against the base and the upright.",
+                       "Base: 2 x M3 x 6 into the cover; upright: 2 x M3 x 5 into the camera.",
+                       "Machined from solid; break outside edges 0.3.", "Anodise clear, 10 µm."])
+    s.title_block("Camera bracket", "HIQ-G-012", "EN AW-6082 T6", mass_of("camera_bracket"), "2:1")
+    s.save(pdf, "HIQ-G-012_camera_bracket")
+
+
 # =================================================================== assembly
 def assembly(pdf):
     from build123d import Compound
@@ -490,7 +535,7 @@ def assembly(pdf):
     moving = {}
     for side, tag in ((1, "_l"), (-1, "_r")):
         moving.update({k + tag: v for k, v in GR.moving_parts(q, side).items()})
-    inside = {k: v for k, v in st.items() if k != "cover"}
+    inside = {k: v for k, v in st.items() if k not in ("cover", "camera", "camera_bracket")}
     allp = {**inside, **moving}
     # a solid can belong to one Compound only (build123d re-parents children), so each view gets its own copies
     full = Compound(children=[copy.copy(v) for v in list(st.values()) + list(moving.values())])
@@ -501,7 +546,8 @@ def assembly(pdf):
     vB = View((0, 1, 0), (-1, 0, 0), (305, 172), k, c)
     s.shape(comp, vA, hidden=False)
     s.shape(full, vB, hidden=False)
-    s.label(vA, "A: from above, cover (3) removed, jaws at 40 mm opening", size[0] / 2 + 38)
+    s.label(vA, "A: from above, cover (3), camera (27) and bracket (26) removed, jaws at 40 mm opening",
+            size[0] / 2 + 38)
     s.label(vB, "B: left", size[0] / 2 + 38)
     tgt = {1: (4, -16, 23), 2: (26, -65.5, 25), 4: (35, -56, 25), 5: (36, -32, 19), 6: (36, 0, sz + tip),
            7: (mx, 0, sz + tip), 8: (90, q + 6, 11), 9: (36, q + 5, 22), 10: (100, q + 1, 10), 11: (20, 6, 24.5),
@@ -521,6 +567,12 @@ def assembly(pdf):
     s.ax.plot([pc[0], bc[0]], [pc[1], bc[1] - 4], color="k", lw=LW_THIN); s.ax.plot(*pc, "k.", ms=2)
     s.ax.add_patch(Circle(bc, 4, facecolor="white", edgecolor="k", lw=LW_THIN * 2, zorder=3))
     s.text(*bc, "3", ha="center", va="center", size=FS, zorder=4)
+    x0c, x1c, y0c, y1c, z0c, z1c = P.wrist_cam_box_mm()
+    for it, pt, off in ((26, (x0c - 1.5, y0c, z1c - 12), (28, 22)), (27, ((x0c + x1c) / 2, y0c, z1c - 8), (30, -6))):
+        pc = vB.p(pt); bc = (pc[0] + off[0], pc[1] + off[1])
+        s.ax.plot([pc[0], bc[0] - 4], [pc[1], bc[1]], color="k", lw=LW_THIN); s.ax.plot(*pc, "k.", ms=2)
+        s.ax.add_patch(Circle(bc, 4, facecolor="white", edgecolor="k", lw=LW_THIN * 2, zorder=3))
+        s.text(*bc, str(it), ha="center", va="center", size=FS, zorder=4)
     s.dim("h", vA, (lo[0], lo[1], hi[2]), (lo[0], hi[1], hi[2]), 8)
     s.dim("v", vA, (lo[0], hi[1], hi[2]), (hi[0], hi[1], hi[2]), 12)
     tcp = P.tcp_offset_m() * 1000
@@ -534,6 +586,8 @@ def assembly(pdf):
                      "tightening the jaw-to-nut-slider screws (21).",
                      "Stroke 6 to 60 mm opening; clamp force 40 N per jaw, set by the motor current limit; "
                      "self-locking drive (Calc).",
+                     "Wrist camera (27, D405) on its bracket (26): front glass flush with the jaw face, looking "
+                     "along the gripper axis; USB-C cable along the arm (not drawn).",
                      f"Total mass {bom_total():.0f} g including fasteners (CAD + catalogue values)."])
     s.title_block("Parallel gripper, assembly", "HIQ-G-000", "-", bom_total(), "1:1", sheet="1/2")
     s.save(pdf, "HIQ-G-000_assembly")
@@ -554,7 +608,8 @@ def bom_total():
 def main():
     os.makedirs(OUT, exist_ok=True)
     with PdfPages(os.path.join(OUT, "gripper_drawings.pdf")) as pdf:
-        for fn in (assembly, flange, housing, cover, bearing_block, lead_screw, gear, jaw, nut_slider, motor_plate):
+        for fn in (assembly, flange, housing, cover, bearing_block, lead_screw, gear, jaw, nut_slider, motor_plate,
+                   camera_bracket):
             fn(pdf)
             print("drew", fn.__name__)
 

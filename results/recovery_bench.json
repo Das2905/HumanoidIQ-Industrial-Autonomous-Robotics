@@ -6,7 +6,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.08,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -21,7 +21,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.94,
+  "cycle_s": 19.96,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -36,7 +36,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.8,
+  "cycle_s": 18.88,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -51,7 +51,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.04,
+  "cycle_s": 19.84,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -66,7 +66,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.08,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -81,7 +81,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.48,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -97,7 +97,7 @@
    "dropped",
    "upright"
   ],
-  "cycle_s": 34.0,
+  "cycle_s": 32.04,
   "tipped": 1,
   "rolled": 0,
   "slot_check": "ok",
@@ -112,7 +112,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.08,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -127,7 +127,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.9,
+  "cycle_s": 19.66,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -157,7 +157,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.44,
+  "cycle_s": 18.02,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -172,7 +172,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.4,
+  "cycle_s": 18.6,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -187,7 +187,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.76,
+  "cycle_s": 19.82,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -202,7 +202,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.06,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -217,7 +217,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.48,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -247,7 +247,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.64,
+  "cycle_s": 20.1,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -262,7 +262,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.52,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -277,7 +277,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.96,
+  "cycle_s": 19.88,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -290,11 +290,10 @@
   "part": "gear",
   "result": "placed",
   "recovered_from": [
-   "dropped",
-   "upright"
+   "dropped"
   ],
-  "cycle_s": 26.98,
-  "tipped": 1,
+  "cycle_s": 20.24,
+  "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
@@ -308,7 +307,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.48,
+  "cycle_s": 20.78,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -336,11 +335,10 @@
   "part": "gear",
   "result": "placed",
   "recovered_from": [
-   "dropped",
-   "upright"
+   "dropped"
   ],
-  "cycle_s": 32.26,
-  "tipped": 1,
+  "cycle_s": 20.1,
+  "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
@@ -367,11 +365,10 @@
   "part": "gear",
   "result": "placed",
   "recovered_from": [
-   "dropped",
-   "upright"
+   "dropped"
   ],
-  "cycle_s": 26.68,
-  "tipped": 1,
+  "cycle_s": 20.22,
+  "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
@@ -381,14 +378,15 @@
  {
   "seed": 25,
   "part": "gear",
-  "result": "placed",
+  "result": "upright",
   "recovered_from": [
-   "dropped"
+   "dropped",
+   "not_found"
   ],
-  "cycle_s": 19.42,
-  "tipped": 0,
+  "cycle_s": null,
+  "tipped": 2,
   "rolled": 0,
-  "slot_check": "ok",
+  "slot_check": null,
   "repicked": 0,
   "slid": 0,
   "physics": {}
@@ -400,7 +398,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.1,
+  "cycle_s": 19.98,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -430,7 +428,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.08,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -445,7 +443,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.22,
+  "cycle_s": 19.24,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -460,7 +458,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.18,
+  "cycle_s": 19.86,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -475,7 +473,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.9,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -490,7 +488,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.1,
+  "cycle_s": 19.28,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -503,11 +501,10 @@
   "part": "gear",
   "result": "placed",
   "recovered_from": [
-   "dropped",
-   "upright"
+   "dropped"
   ],
-  "cycle_s": 29.24,
-  "tipped": 1,
+  "cycle_s": 20.04,
+  "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
@@ -521,7 +518,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.78,
+  "cycle_s": 19.7,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -536,7 +533,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.66,
+  "cycle_s": 20.38,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -551,7 +548,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.46,
+  "cycle_s": 19.56,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -581,7 +578,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.98,
+  "cycle_s": 18.98,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -594,10 +591,11 @@
   "part": "gear",
   "result": "placed",
   "recovered_from": [
-   "dropped"
+   "dropped",
+   "upright"
   ],
-  "cycle_s": 19.92,
-  "tipped": 0,
+  "cycle_s": 32.98,
+  "tipped": 1,
   "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
@@ -641,7 +639,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.84,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -671,7 +669,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.98,
+  "cycle_s": 19.5,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -686,7 +684,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.0,
+  "cycle_s": 20.12,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -701,7 +699,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.44,
+  "cycle_s": 18.06,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -716,7 +714,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 20.78,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -731,7 +729,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.62,
+  "cycle_s": 20.38,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -746,7 +744,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.92,
+  "cycle_s": 19.94,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -761,7 +759,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.06,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -776,7 +774,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.04,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -806,7 +804,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.5,
+  "cycle_s": 19.58,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -819,11 +817,10 @@
   "part": "gear",
   "result": "placed",
   "recovered_from": [
-   "dropped",
-   "upright"
+   "dropped"
   ],
-  "cycle_s": 27.08,
-  "tipped": 1,
+  "cycle_s": 20.08,
+  "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
@@ -882,7 +879,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.64,
+  "cycle_s": 20.12,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -912,7 +909,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.64,
+  "cycle_s": 20.74,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -928,7 +925,7 @@
    "dropped",
    "upright"
   ],
-  "cycle_s": 29.1,
+  "cycle_s": 28.5,
   "tipped": 1,
   "rolled": 0,
   "slot_check": "ok",
@@ -958,7 +955,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.06,
+  "cycle_s": 20.04,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -973,7 +970,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.08,
+  "cycle_s": 18.12,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -988,7 +985,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.92,
+  "cycle_s": 19.82,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1003,7 +1000,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.0,
+  "cycle_s": 18.1,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1016,11 +1013,10 @@
   "part": "gear",
   "result": "placed",
   "recovered_from": [
-   "dropped",
-   "upright"
+   "dropped"
   ],
-  "cycle_s": 28.6,
-  "tipped": 1,
+  "cycle_s": 20.02,
+  "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
@@ -1034,7 +1030,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.58,
+  "cycle_s": 19.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1049,7 +1045,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.5,
+  "cycle_s": 17.46,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1062,10 +1058,11 @@
   "part": "gear",
   "result": "placed",
   "recovered_from": [
-   "dropped"
+   "dropped",
+   "upright"
   ],
-  "cycle_s": 19.54,
-  "tipped": 0,
+  "cycle_s": 33.12,
+  "tipped": 1,
   "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
@@ -1079,7 +1076,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.16,
+  "cycle_s": 20.1,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1109,7 +1106,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.74,
+  "cycle_s": 20.02,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1124,7 +1121,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.56,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1139,7 +1136,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.16,
+  "cycle_s": 20.14,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1152,10 +1149,11 @@
   "part": "gear",
   "result": "placed",
   "recovered_from": [
-   "dropped"
+   "dropped",
+   "upright"
   ],
-  "cycle_s": 16.92,
-  "tipped": 0,
+  "cycle_s": 25.56,
+  "tipped": 1,
   "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
@@ -1169,7 +1167,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.04,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1184,7 +1182,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.0,
+  "cycle_s": 19.82,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1199,7 +1197,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.84,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1229,7 +1227,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.02,
+  "cycle_s": 20.06,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1255,15 +1253,14 @@
  {
   "seed": 83,
   "part": "gear",
-  "result": "lost",
+  "result": "placed",
   "recovered_from": [
-   "dropped",
-   "upright"
+   "dropped"
   ],
-  "cycle_s": null,
-  "tipped": 1,
+  "cycle_s": 20.2,
+  "tipped": 0,
   "rolled": 0,
-  "slot_check": null,
+  "slot_check": "ok",
   "repicked": 0,
   "slid": 0,
   "physics": {}
@@ -1275,7 +1272,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.96,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1290,7 +1287,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.48,
+  "cycle_s": 19.86,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1320,7 +1317,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.68,
+  "cycle_s": 20.32,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1335,7 +1332,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.88,
+  "cycle_s": 21.62,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1350,7 +1347,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.48,
+  "cycle_s": 19.6,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1365,7 +1362,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.96,
+  "cycle_s": 20.02,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1380,7 +1377,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.82,
+  "cycle_s": 20.66,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1395,7 +1392,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.04,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1425,7 +1422,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.08,
+  "cycle_s": 20.18,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1436,14 +1433,14 @@
  {
   "seed": 95,
   "part": "gear",
-  "result": "placed",
+  "result": "lost",
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.84,
+  "cycle_s": null,
   "tipped": 0,
   "rolled": 0,
-  "slot_check": "ok",
+  "slot_check": null,
   "repicked": 0,
   "slid": 0,
   "physics": {}
@@ -1485,7 +1482,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.94,
+  "cycle_s": 17.46,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1500,7 +1497,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.94,
+  "cycle_s": 20.26,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1530,7 +1527,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.4,
+  "cycle_s": 18.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1560,7 +1557,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.36,
+  "cycle_s": 18.4,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1601,14 +1598,14 @@
  {
   "seed": 6,
   "part": "bearing",
-  "result": "placed",
+  "result": "lost",
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.3,
+  "cycle_s": null,
   "tipped": 0,
   "rolled": 0,
-  "slot_check": "ok",
+  "slot_check": null,
   "repicked": 0,
   "slid": 0,
   "physics": {}
@@ -1620,7 +1617,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.06,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1635,7 +1632,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.4,
+  "cycle_s": 18.46,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1665,7 +1662,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.06,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1680,7 +1677,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 21.98,
+  "cycle_s": 18.46,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1695,7 +1692,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.4,
+  "cycle_s": 18.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1755,7 +1752,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.34,
+  "cycle_s": 18.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1785,7 +1782,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 22.7,
+  "cycle_s": 18.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1800,7 +1797,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 21.9,
+  "cycle_s": 18.46,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1815,7 +1812,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.4,
+  "cycle_s": 18.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1875,7 +1872,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.4,
+  "cycle_s": 18.42,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1890,7 +1887,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 22.68,
+  "cycle_s": 18.4,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1905,7 +1902,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.44,
+  "cycle_s": 18.46,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1950,7 +1947,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.36,
+  "cycle_s": 18.38,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -1980,7 +1977,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.06,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2010,7 +2007,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.38,
+  "cycle_s": 18.4,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2025,7 +2022,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.4,
+  "cycle_s": 18.42,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2085,7 +2082,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.44,
+  "cycle_s": 21.48,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2100,7 +2097,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.44,
+  "cycle_s": 18.42,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2130,7 +2127,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.06,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2175,7 +2172,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.5,
+  "cycle_s": 23.16,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2190,7 +2187,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.4,
+  "cycle_s": 17.52,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2205,7 +2202,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.04,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2235,7 +2232,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.38,
+  "cycle_s": 18.4,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2400,7 +2397,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.44,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2415,7 +2412,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.4,
+  "cycle_s": 18.42,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2445,7 +2442,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.52,
+  "cycle_s": 18.4,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2475,7 +2472,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.08,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2490,7 +2487,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.4,
+  "cycle_s": 18.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2505,7 +2502,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.08,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2520,7 +2517,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.38,
+  "cycle_s": 18.42,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2535,7 +2532,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.44,
+  "cycle_s": 18.42,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2565,7 +2562,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.38,
+  "cycle_s": 18.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2580,7 +2577,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.42,
+  "cycle_s": 18.38,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2595,7 +2592,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.04,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2685,7 +2682,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.56,
+  "cycle_s": 18.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2700,7 +2697,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.02,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2730,7 +2727,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.94,
+  "cycle_s": 18.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2745,7 +2742,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.08,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2790,7 +2787,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.38,
+  "cycle_s": 18.4,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2820,7 +2817,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.46,
+  "cycle_s": 18.36,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2850,7 +2847,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.5,
+  "cycle_s": 18.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2865,7 +2862,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.38,
+  "cycle_s": 18.4,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2880,7 +2877,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.42,
+  "cycle_s": 18.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2893,11 +2890,10 @@
   "part": "bearing",
   "result": "placed",
   "recovered_from": [
-   "dropped",
-   "upright"
+   "dropped"
   ],
-  "cycle_s": 26.2,
-  "tipped": 1,
+  "cycle_s": 18.3,
+  "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
@@ -2911,7 +2907,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.06,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2926,7 +2922,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.44,
+  "cycle_s": 19.62,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2941,7 +2937,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.4,
+  "cycle_s": 18.46,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -2986,7 +2982,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 18.06,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3001,7 +2997,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.34,
+  "cycle_s": 18.36,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3016,7 +3012,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 21.22,
+  "cycle_s": 17.7,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3046,7 +3042,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.12,
+  "cycle_s": 20.24,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3061,9 +3057,9 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 23.46,
+  "cycle_s": 20.22,
   "tipped": 0,
-  "rolled": 1,
+  "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
   "slid": 0,
@@ -3076,7 +3072,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.64,
+  "cycle_s": 16.66,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3087,14 +3083,14 @@
  {
   "seed": 5,
   "part": "shaft",
-  "result": "placed",
+  "result": "lost",
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 22.68,
+  "cycle_s": null,
   "tipped": 0,
   "rolled": 0,
-  "slot_check": "ok",
+  "slot_check": null,
   "repicked": 0,
   "slid": 0,
   "physics": {}
@@ -3106,7 +3102,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.86,
+  "cycle_s": 18.36,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3121,7 +3117,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.16,
+  "cycle_s": 17.28,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3136,7 +3132,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.6,
+  "cycle_s": 20.2,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3151,7 +3147,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.32,
+  "cycle_s": 19.14,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3166,7 +3162,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.36,
+  "cycle_s": 19.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3181,7 +3177,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.1,
+  "cycle_s": 17.64,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3196,9 +3192,9 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 25.5,
+  "cycle_s": 16.66,
   "tipped": 0,
-  "rolled": 1,
+  "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
   "slid": 0,
@@ -3211,7 +3207,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.28,
+  "cycle_s": 17.4,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3226,7 +3222,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.54,
+  "cycle_s": 16.66,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3241,7 +3237,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.54,
+  "cycle_s": 17.52,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3256,7 +3252,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 21.34,
+  "cycle_s": 19.2,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3271,7 +3267,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 21.22,
+  "cycle_s": 18.08,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3286,7 +3282,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.14,
+  "cycle_s": 20.16,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3301,7 +3297,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.56,
+  "cycle_s": 18.5,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3316,7 +3312,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.5,
+  "cycle_s": 17.68,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3331,7 +3327,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.54,
+  "cycle_s": 16.66,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3346,7 +3342,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.62,
+  "cycle_s": 18.8,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3376,7 +3372,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.86,
+  "cycle_s": 18.78,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3391,7 +3387,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.66,
+  "cycle_s": 19.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3406,7 +3402,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.98,
+  "cycle_s": 21.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3451,7 +3447,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.98,
+  "cycle_s": 18.58,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3466,7 +3462,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.38,
+  "cycle_s": 16.98,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3481,7 +3477,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.66,
+  "cycle_s": 16.9,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3496,7 +3492,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.12,
+  "cycle_s": 18.28,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3522,15 +3518,14 @@
  {
   "seed": 34,
   "part": "shaft",
-  "result": "grasp_miss",
+  "result": "placed",
   "recovered_from": [
-   "dropped",
-   "grasp_miss"
+   "dropped"
   ],
-  "cycle_s": null,
+  "cycle_s": 19.54,
   "tipped": 0,
-  "rolled": 1,
-  "slot_check": null,
+  "rolled": 0,
+  "slot_check": "ok",
   "repicked": 0,
   "slid": 0,
   "physics": {}
@@ -3542,7 +3537,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.22,
+  "cycle_s": 21.7,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3557,7 +3552,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.8,
+  "cycle_s": 18.84,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3572,7 +3567,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 21.1,
+  "cycle_s": 20.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3587,7 +3582,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.54,
+  "cycle_s": 16.66,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3602,7 +3597,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.66,
+  "cycle_s": 17.46,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3617,7 +3612,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.24,
+  "cycle_s": 19.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3632,7 +3627,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.68,
+  "cycle_s": 16.66,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3647,7 +3642,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.42,
+  "cycle_s": 17.64,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3662,7 +3657,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 21.62,
+  "cycle_s": 22.94,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3677,7 +3672,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.04,
+  "cycle_s": 19.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3692,7 +3687,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.14,
+  "cycle_s": 20.06,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3707,9 +3702,9 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 38.08,
+  "cycle_s": 20.12,
   "tipped": 0,
-  "rolled": 3,
+  "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
   "slid": 0,
@@ -3722,7 +3717,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.66,
+  "cycle_s": 20.16,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3733,14 +3728,14 @@
  {
   "seed": 48,
   "part": "shaft",
-  "result": "placed",
+  "result": "lost",
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.7,
+  "cycle_s": null,
   "tipped": 0,
   "rolled": 0,
-  "slot_check": "ok",
+  "slot_check": null,
   "repicked": 0,
   "slid": 0,
   "physics": {}
@@ -3752,7 +3747,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.1,
+  "cycle_s": 18.62,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3767,7 +3762,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 21.04,
+  "cycle_s": 16.98,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3782,9 +3777,9 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.2,
+  "cycle_s": 26.04,
   "tipped": 0,
-  "rolled": 0,
+  "rolled": 1,
   "slot_check": "ok",
   "repicked": 0,
   "slid": 0,
@@ -3812,7 +3807,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.3,
+  "cycle_s": 20.4,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3827,7 +3822,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.62,
+  "cycle_s": 19.86,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3842,7 +3837,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.66,
+  "cycle_s": 17.14,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3857,7 +3852,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 22.02,
+  "cycle_s": 23.24,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3872,7 +3867,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.6,
+  "cycle_s": 19.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3887,9 +3882,9 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 37.3,
+  "cycle_s": 16.66,
   "tipped": 0,
-  "rolled": 3,
+  "rolled": 0,
   "slot_check": "ok",
   "repicked": 0,
   "slid": 0,
@@ -3917,7 +3912,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.08,
+  "cycle_s": 21.08,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3932,7 +3927,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.66,
+  "cycle_s": 19.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3943,14 +3938,15 @@
  {
   "seed": 62,
   "part": "shaft",
-  "result": "placed",
+  "result": "at_guide",
   "recovered_from": [
-   "dropped"
+   "dropped",
+   "grasp_miss"
   ],
-  "cycle_s": 20.1,
+  "cycle_s": null,
   "tipped": 0,
-  "rolled": 0,
-  "slot_check": "ok",
+  "rolled": 5,
+  "slot_check": null,
   "repicked": 0,
   "slid": 0,
   "physics": {}
@@ -3977,7 +3973,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 22.16,
+  "cycle_s": 17.84,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -3992,7 +3988,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 18.4,
+  "cycle_s": 18.26,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4007,7 +4003,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.96,
+  "cycle_s": 22.52,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4022,7 +4018,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 22.26,
+  "cycle_s": 18.26,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4067,7 +4063,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.14,
+  "cycle_s": 20.12,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4082,9 +4078,9 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 30.84,
+  "cycle_s": 24.54,
   "tipped": 0,
-  "rolled": 2,
+  "rolled": 1,
   "slot_check": "ok",
   "repicked": 0,
   "slid": 0,
@@ -4097,7 +4093,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.54,
+  "cycle_s": 16.66,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4112,7 +4108,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.28,
+  "cycle_s": 20.16,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4127,7 +4123,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.66,
+  "cycle_s": 20.16,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4142,7 +4138,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.66,
+  "cycle_s": 19.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4172,7 +4168,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.54,
+  "cycle_s": 16.66,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4187,7 +4183,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 21.5,
+  "cycle_s": 21.18,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4202,7 +4198,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.96,
+  "cycle_s": 18.0,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4217,7 +4213,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.66,
+  "cycle_s": 21.38,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4247,7 +4243,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.66,
+  "cycle_s": 19.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4262,7 +4258,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.7,
+  "cycle_s": 17.62,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4277,7 +4273,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.54,
+  "cycle_s": 16.66,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4292,7 +4288,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 23.16,
+  "cycle_s": 23.94,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4303,14 +4299,14 @@
  {
   "seed": 86,
   "part": "shaft",
-  "result": "ik_fail_place",
+  "result": "placed",
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": null,
+  "cycle_s": 16.66,
   "tipped": 0,
   "rolled": 0,
-  "slot_check": null,
+  "slot_check": "ok",
   "repicked": 0,
   "slid": 0,
   "physics": {}
@@ -4322,7 +4318,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.66,
+  "cycle_s": 19.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4352,9 +4348,9 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.66,
+  "cycle_s": 25.5,
   "tipped": 0,
-  "rolled": 0,
+  "rolled": 1,
   "slot_check": "ok",
   "repicked": 0,
   "slid": 0,
@@ -4367,7 +4363,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 21.48,
+  "cycle_s": 17.62,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4382,7 +4378,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 20.12,
+  "cycle_s": 17.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4397,7 +4393,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.7,
+  "cycle_s": 17.58,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4412,7 +4408,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.84,
+  "cycle_s": 17.5,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4427,7 +4423,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.54,
+  "cycle_s": 16.66,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4457,7 +4453,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.14,
+  "cycle_s": 19.86,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4472,7 +4468,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 22.14,
+  "cycle_s": 16.98,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4487,7 +4483,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 19.96,
+  "cycle_s": 17.8,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4502,7 +4498,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 21.44,
+  "cycle_s": 22.7,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4547,7 +4543,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.22,
+  "cycle_s": 16.68,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4562,7 +4558,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.68,
+  "cycle_s": 17.2,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4592,7 +4588,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.0,
+  "cycle_s": 17.52,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4622,7 +4618,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.68,
+  "cycle_s": 17.2,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4652,7 +4648,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.0,
+  "cycle_s": 16.68,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4742,7 +4738,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.52,
+  "cycle_s": 16.68,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4772,7 +4768,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.54,
+  "cycle_s": 17.6,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4802,7 +4798,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.68,
+  "cycle_s": 17.2,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4847,7 +4843,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.34,
+  "cycle_s": 17.88,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4877,7 +4873,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.56,
+  "cycle_s": 17.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4907,7 +4903,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.0,
+  "cycle_s": 17.56,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4937,7 +4933,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.68,
+  "cycle_s": 17.22,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4967,7 +4963,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.0,
+  "cycle_s": 17.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -4982,7 +4978,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.68,
+  "cycle_s": 17.2,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5192,7 +5188,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.22,
+  "cycle_s": 17.2,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5207,7 +5203,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.68,
+  "cycle_s": 17.2,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5297,7 +5293,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.52,
+  "cycle_s": 17.0,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5312,7 +5308,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.68,
+  "cycle_s": 17.0,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5327,7 +5323,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.88,
+  "cycle_s": 17.0,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5357,7 +5353,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.58,
+  "cycle_s": 17.0,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5387,7 +5383,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.2,
+  "cycle_s": 16.68,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5417,7 +5413,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.54,
+  "cycle_s": 17.0,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5477,7 +5473,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.56,
+  "cycle_s": 16.68,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5552,7 +5548,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.2,
+  "cycle_s": 16.68,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5597,7 +5593,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.68,
+  "cycle_s": 17.24,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5627,7 +5623,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.2,
+  "cycle_s": 16.68,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5642,7 +5638,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.68,
+  "cycle_s": 17.2,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5657,7 +5653,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.68,
+  "cycle_s": 17.2,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5672,7 +5668,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.2,
+  "cycle_s": 16.68,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5687,7 +5683,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.0,
+  "cycle_s": 17.52,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5702,7 +5698,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.56,
+  "cycle_s": 17.6,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5762,7 +5758,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.2,
+  "cycle_s": 17.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5777,7 +5773,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.68,
+  "cycle_s": 17.22,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5792,7 +5788,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.0,
+  "cycle_s": 17.56,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5807,7 +5803,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.68,
+  "cycle_s": 17.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5852,7 +5848,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.68,
+  "cycle_s": 17.2,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5867,7 +5863,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.54,
+  "cycle_s": 17.0,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5912,7 +5908,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.52,
+  "cycle_s": 17.0,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5957,7 +5953,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.0,
+  "cycle_s": 17.52,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -5972,7 +5968,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.0,
+  "cycle_s": 17.58,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6002,7 +5998,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.28,
+  "cycle_s": 17.52,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6122,7 +6118,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.5,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6137,7 +6133,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.64,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6163,15 +6159,15 @@
  {
   "seed": 10,
   "part": "housing",
-  "result": "ik_fail_pick",
+  "result": "placed",
   "recovered_from": [
    "dropped",
    "ik_fail_pick"
   ],
-  "cycle_s": null,
+  "cycle_s": 19.66,
   "tipped": 0,
   "rolled": 0,
-  "slot_check": null,
+  "slot_check": "ok",
   "repicked": 0,
   "slid": 0,
   "physics": {}
@@ -6229,7 +6225,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.46,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6259,7 +6255,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.58,
+  "cycle_s": 17.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6289,7 +6285,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.54,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6364,7 +6360,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.46,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6379,7 +6375,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.24,
+  "cycle_s": 17.76,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6424,7 +6420,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.46,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6437,9 +6433,10 @@
   "part": "housing",
   "result": "placed",
   "recovered_from": [
-   "dropped"
+   "dropped",
+   "ik_fail_pick"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 19.48,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6469,7 +6466,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.86,
+  "cycle_s": 17.76,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6484,7 +6481,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.46,
+  "cycle_s": 17.48,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6604,7 +6601,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.44,
+  "cycle_s": 17.46,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6634,7 +6631,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.48,
+  "cycle_s": 17.5,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6649,7 +6646,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.72,
+  "cycle_s": 17.74,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6679,7 +6676,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.86,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6694,7 +6691,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.48,
+  "cycle_s": 17.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6705,15 +6702,14 @@
  {
   "seed": 46,
   "part": "housing",
-  "result": "ik_fail_pick",
+  "result": "placed",
   "recovered_from": [
-   "dropped",
-   "ik_fail_pick"
+   "dropped"
   ],
-  "cycle_s": null,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
-  "slot_check": null,
+  "slot_check": "ok",
   "repicked": 0,
   "slid": 0,
   "physics": {}
@@ -6755,7 +6751,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.84,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6845,7 +6841,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.44,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6875,7 +6871,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.68,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6935,7 +6931,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.48,
+  "cycle_s": 17.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6950,7 +6946,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.52,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -6995,7 +6991,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.78,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -7040,7 +7036,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.5,
+  "cycle_s": 17.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -7055,7 +7051,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.76,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -7070,7 +7066,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.66,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -7085,7 +7081,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.44,
+  "cycle_s": 17.48,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -7115,7 +7111,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.48,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -7130,7 +7126,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -7160,7 +7156,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.44,
+  "cycle_s": 17.48,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -7250,7 +7246,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 16.92,
+  "cycle_s": 17.44,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -7325,7 +7321,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.48,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -7400,7 +7396,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.7,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",
@@ -7430,7 +7426,7 @@
   "recovered_from": [
    "dropped"
   ],
-  "cycle_s": 17.44,
+  "cycle_s": 16.92,
   "tipped": 0,
   "rolled": 0,
   "slot_check": "ok",

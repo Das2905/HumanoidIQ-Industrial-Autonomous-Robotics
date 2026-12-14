@@ -32,7 +32,7 @@ Part poses come from the simulator (ground truth). Success means the part rests 
 | Parts placed | 2500 / 2500 (95 % Wilson interval 99.8 to 100 %) |
 | Placement error, part centre to compartment centre | median 0.9 mm, 95th percentile 2.9 mm, max 5.6 mm |
 | Robot cycle time per part (belt stopped to back at ready) | median 8.60 s |
-| Peak torque on the G1 wrist joints (roll / pitch / yaw) | 1.06 / 0.77 / 1.06 N*m, limits 25 / 5 / 5 N*m ([loads](results/sim_loads.json)) |
+| Peak torque on the G1 wrist joints (roll / pitch / yaw) | 1.13 / 0.81 / 1.10 N*m, limits 25 / 5 / 5 N*m ([loads](results/sim_loads.json)) |
 | Peak clamp force per pad | 40.3 N (set: 40 N) |
 
 How it works: the legs are fixed (pelvis welded at standing height), and the robot moves its waist (3 joints) and
@@ -48,7 +48,7 @@ The robot no longer gets part poses from the simulator. It sees them with two si
 | Camera | Model | Resolution, field of view | Depth noise (1 sigma) | Calibration error (1 sigma) |
 |---|---|---|---|---|
 | Head | D435-like | 1280 x 720, 42.5 deg vertical | 2 mm at 1 m, grows with distance squared | 1 mm, 0.25 deg |
-| Wrist | D405-like | 640 x 480, 58 deg vertical | 20 mm at 1 m (about 1 mm at 0.2 m) | 0.5 mm, 0.25 deg |
+| Wrist | Intel RealSense D405 on a bracket on the gripper (see [the gripper](#the-gripper)) | 640 x 480, 58 deg vertical | 20 mm at 1 m (about 1 mm at 0.2 m) | 0.5 mm, 0.25 deg |
 
 Every robot in the trials draws its own calibration error, as a real robot would have.
 
@@ -78,10 +78,10 @@ Closed loop, 500 episodes x 5 parts = 2500 attempts each, judged against the tru
 | Part poses from | Parts placed | Position error before the grasp, median / max | Placement error, median | Cycle time, median |
 |---|---|---|---|---|
 | Simulator (ground truth) | 100 % (99.8-100) | 0 | 0.9 mm | 8.60 s |
-| **PartNet + wrist camera** | **100 % (99.8-100)** | 0.9 / 2.9 mm | 1.4 mm | 9.54 s |
-| PartNet, head camera only | 99.4 % (99.0-99.6) | 4.2 / 12.7 mm | 2.9 mm | 8.70 s |
-| Classical depth rules + wrist camera | 94.3 % (93.3-95.2) | 1.0 / 105.6 mm | 1.6 mm | 9.54 s |
-| Classical depth rules, head camera only | 93.5 % (92.5-94.4) | 4.0 / 105.6 mm | 2.5 mm | 8.70 s |
+| **PartNet + wrist camera** | **100 % (99.8-100)** | 0.9 / 3.0 mm | 1.3 mm | 9.54 s |
+| PartNet, head camera only | 99.6 % (99.2-99.8) | 4.2 / 12.8 mm | 2.9 mm | 8.70 s |
+| Classical depth rules + wrist camera | 94.3 % (93.3-95.2) | 0.9 / 65.0 mm | 1.4 mm | 9.54 s |
+| Classical depth rules, head camera only | 93.6 % (92.6-94.5) | 4.0 / 92.0 mm | 2.5 mm | 8.70 s |
 
 Results: [PartNet + wrist](results/pick_place_camera_net.txt),
 [PartNet head only](results/pick_place_camera_net_head_only.txt),
@@ -111,19 +111,19 @@ In the simulation each part body carries its normal mesh and, hidden, its defect
 shows one per part (the short shaft and bolt also get shorter contact shapes).
 
 **Where the robot looks:** the wrist-camera look of phase 4 now uses a pose that puts the camera, not the fingers,
-above the part (`look_pose` in `sim/pick_place.py`). The camera sits 38 mm off the gripper axis; from the old hover
-pose long parts were cut off at the image edge. From the new pose the whole part is in view at about 14 cm, and the
+above the part (`look_pose` in `sim/pick_place.py`). The camera sits 52 mm above the gripper axis; from the old hover
+pose long parts were cut off at the image edge. From the new pose the whole part is in view at about 15 cm, and the
 move from there to the grasp replaces the old one, so it costs no time.
 
 **InspectNet** (`perception/inspect.py`, 1.9 M parameters) classifies a 384 x 384 px window of the wrist image
 (about 110 mm, averaged to 192 x 192), colour plus height above the belt, into ok or one of the five defect labels.
 It is trained on 16,000 synthetic wrist-camera crops, half of them defective, with random lights, colours, camera
-calibration error and depth noise (`tools/make_inspect_data.py`, `tools/train_inspect.py`, 31 min on the M4's GPU).
-A part counts as defective when p(defective) >= 0.071. That threshold was set on the validation set to keep false
+calibration error and depth noise (`tools/make_inspect_data.py`, `tools/train_inspect.py`, 28 min on the M4's GPU).
+A part counts as defective when p(defective) >= 0.088. That threshold was set on the validation set to keep false
 rejects at or below 1 %; a missed defect costs more than a good part thrown away.
 
-On 2000 held-out crops ([offline test](results/inspect_offline.txt)): every defective part caught (1001 of 1001),
-2.1 % of good parts rejected (bolts 7.4 %, mostly called short), the defect named right 99.0 % of the time.
+On 2000 held-out crops ([offline test](results/inspect_offline.txt)): 99.9 % of defective parts caught (1 corroded
+part missed), 1.0 % of good parts rejected (shafts 2.9 %), the defect named right 99.5 % of the time.
 
 Closed loop, 500 episodes x 5 parts with 20 % defective parts (a test mix, ASSUMED, not a process figure); a good part
 must end in its compartment, a defective part in the reject bin
@@ -131,15 +131,15 @@ must end in its compartment, a defective part in the reject bin
 
 | | |
 |---|---|
-| Sorted correctly | 2480 / 2500 = 99.2 % (98.8-99.5) |
+| Sorted correctly | 2494 / 2500 = 99.8 % (99.5-99.9) |
 | Defective parts caught and binned | 488 / 488 (99.2-100 %), each defect named right |
-| Good parts rejected | 19 / 2012 = 0.9 % (0.6-1.5) |
-| Other failures | 1 bolt dropped |
+| Good parts rejected | 6 / 2012 = 0.3 % (0.1-0.6): 4 bolts, 2 shafts |
+| Other failures | none |
 | Cycle time, good part / rejected part | 9.54 s / 8.44 s (median) |
 | Part type from PartNet, defective parts included | 2500 / 2500 correct |
 
-The PartNet + wrist row of the phase 4 table was measured again with the new look pose; the classical + wrist row is
-from the earlier hover look. Inspection sees the top of each part only: a defect on the underside would pass.
+All rows of the phase 4 table were measured with the new look pose and the D405 in its bracket. Inspection sees the
+top of each part only: a defect on the underside would pass.
 
 ## Phase 6: a learned grasp (SAC) (Sim)
 
@@ -164,8 +164,13 @@ potential-based shaping (distance to the grasp point, heading error, height), wh
 - With SAC's default settings the first updates destroyed the cloned policy (95.5 % before SAC, 0 % after 20,000
   steps). A critic-only warm-up of 20,000 updates, a fixed small entropy bonus (0.01) and a lower learning rate
   (1e-4) fixed that.
-- Then: 95.5 % before SAC, 68 % at 20,000 steps, 98.5 % at 40,000, 100 % at 100,000 (200 test episodes each);
-  stopped by hand at about 125,000 steps after two tests at 100 %. About 45 min on the laptop's CPU.
+- First run (wrist camera as a virtual point): 95.5 % before SAC, 68 % at 20,000 steps, 98.5 % at 40,000, 100 % at
+  100,000 (200 test episodes each).
+- Moving the wrist camera to the real D405 bracket position shifted the camera 14 mm relative to the fingers, and
+  the old policy dropped to 9.6 % (and InspectNet rejected 30 % of good parts), so both were retrained. The retrained
+  policy (`--steps 200000`): 98.5 % from behaviour cloning, then down to 0 % from 20,000 to 60,000 steps despite the
+  warm-up, back to 62.5 % at 100,000, 92.5 % at 120,000 and 99.0 % at 180,000 (kept: the best test), 98.0 % at
+  200,000. About 35 min on the laptop's CPU. The collapse and recovery shows the training is still fragile.
 
 Training curves of all three learned parts, on validation data they were not trained on
 ([script](tools/plot_training.py)):
@@ -177,26 +182,28 @@ same episodes for each:
 
 | Start error (1 sigma) | SAC policy, closed loop | Scripted, from the head estimate | Scripted, from the true pose |
 |---|---|---|---|
-| 4 mm (the head camera's) | **100.0 %** (99.6-100) | 94.7 % (93.1-95.9) | 99.6 % (99.0-99.8) |
-| 8 mm (a badly calibrated head camera) | **99.3 %** (98.6-99.7) | 77.3 % (74.6-79.8) | 99.7 % (99.1-99.9) |
+| 4 mm (the head camera's) | **98.6 %** (97.7-99.2) | 94.3 % (92.7-95.6) | 99.1 % (98.3-99.5) |
+| 8 mm (a badly calibrated head camera) | **98.3 %** (97.3-98.9) | 77.2 % (74.5-79.7) | 99.2 % (98.4-99.6) |
 
-All three take about 9 steps (0.9 s) from hover to grasp. The policy is as good as knowing the true pose, and much
-better than the scripted grasp from the same estimate when the estimate gets worse (bearings, gears and housings
-suffer most: a finger lands on or in the part).
+All three take about 9 steps (0.9 s) from hover to grasp. The policy comes within 1 point of knowing the true pose
+(its weak part is the bolt, 94-96 %), and is much better than the scripted grasp from the same estimate when the
+estimate gets worse (bearings, gears and housings suffer most: a finger lands on or in the part).
 
 **On the G1** (`rl/policy.py`): the same policy drives the G1's gripper, its actions turned into 0.1 s straight-line
 TCP moves through the arm's collision-checked IK, from the head camera's estimate alone (no extra wrist-camera look):
 | Grasp on the G1 (PartNet poses, 500 episodes x 5 parts) | Success | Placement error, median / 95th pct | Cycle time, median |
 |---|---|---|---|
-| Scripted, head camera only | 2485 / 2500 = 99.4 % (99.0-99.6) | 2.9 / 7.9 mm | 8.70 s |
-| Scripted, head camera + wrist-camera look (phase 4) | 2500 / 2500 = 100 % (99.8-100) | 1.4 / 4.4 mm | 9.54 s |
-| **SAC policy, head camera only** | **2499 / 2500 = 99.96 % (99.8-100)** | 2.4 / 14.7 mm | **8.80 s** |
+| Scripted, head camera only | 2489 / 2500 = 99.6 % (99.2-99.8) | 2.9 / 7.9 mm | 8.70 s |
+| Scripted, head camera + wrist-camera look (phase 4) | 2500 / 2500 = 100 % (99.8-100) | 1.3 / 4.4 mm | 9.54 s |
+| **SAC policy, head camera only** | **2492 / 2500 = 99.7 % (99.4-99.8)** | 4.2 / 10.2 mm | **8.80 s** |
 
-([result](results/pick_place_camera_net_head_only_sac.txt)) The policy removes the 15 grasp misses and drops of the
-scripted head-only grasp, and it is 0.74 s faster per part than the extra wrist-camera look. The one failure was a
-housing for which the arm's IK found no path to the rack. The cost: the policy does not grasp the part exactly at its
-centre, and the placement step does not know the offset, so placement errors are larger (95th percentile 14.7 mm,
-still inside the compartments). The policy was trained only in the floating-gripper environment, and from one
+([result](results/pick_place_camera_net_head_only_sac.txt)) The policy is on a par with the scripted head-only grasp
+(99.7 % vs 99.6 %, the intervals overlap) and 0.74 s faster per part than the extra wrist-camera look. Its 8 failures:
+3 times it did not reach grasp height in time, 2 grasp misses, 1 drop, and 2 housings for which the arm's IK found no
+path to the rack. The cost: the policy does not grasp the part exactly at its centre, and the placement step does not
+know the offset, so placement errors are larger (median 4.2 mm, 95th percentile 10.2 mm, still inside the
+compartments). Before the camera moved, the first policy placed 2499 / 2500.
+The policy was trained only in the floating-gripper environment, and from one
 training run.
 
 ## Phase 7: faults and recovery (Sim)
@@ -247,12 +254,12 @@ operator.
 
 | | Without recovery | With recovery (2 retries) |
 |---|---|---|
-| Parts placed | 2260 / 2500 = 90.4 % (89.2-91.5) | **2497 / 2500 = 99.9 % (99.6-100)** |
-| Failures | 240 dropped | 1 gear dropped three times (three slips in a row), 2 gears fell off the belt |
-| Parts that needed a retry | - | 246, of which 243 ended in their compartment (5 were first pushed over) |
-| Cycle time, median | 9.54 s | 9.88 s; retried parts 17.6 s, max 35.6 s |
+| Parts placed | 2260 / 2500 = 90.4 % (89.2-91.5) | **2496 / 2500 = 99.8 % (99.6-99.9)** |
+| Failures | 240 dropped | 1 gear dropped three times (three slips in a row), 2 gears fell off the belt, 1 shaft grasped but not placeable |
+| Parts that needed a retry | - | 244, of which 240 ended in their compartment (5 were first pushed over) |
+| Cycle time, median | 9.54 s | 9.88 s, max 32.7 s |
 | Placement check | - | 0 flagged, 0 misplaced parts missed |
-| Failures the robot did not notice | - | **0 of 3** |
+| Failures the robot did not notice | - | **0 of 4** |
 
 Slips are only 10 % of attempts, so the full trial meets few of the hard cases. The recovery bench
 (`tools/bench_recovery.py`, [result](results/recovery_bench.txt)) forces a slip on the first lift of every part,
@@ -260,14 +267,14 @@ Slips are only 10 % of attempts, so the full trial meets few of the hard cases. 
 
 | Part (100 forced slips each) | Before ([result](results/recovery_bench_before.txt)) | After | After: what happened |
 |---|---|---|---|
-| Gear | 45 | **99** | 9 pushed over from their edge first; 1 fell off the belt |
-| Bearing | 91 | **100** | 1 pushed over first |
-| Shaft | 50 | **97** | 6 rolled off a guide first; 1 grasp miss, 2 grasped but not placeable |
+| Gear | 45 | **98** | 6 pushed over from their edge first; 1 fell off the belt, 1 left standing on its edge |
+| Bearing | 91 | **99** | 1 fell off the belt |
+| Shaft | 50 | **96** | 4 rolled off a guide first; 2 fell off the belt, 1 against a guide, 1 grasped but not placeable |
 | Bolt | 100 | **100** | - |
-| Housing | 96 | **98** | 2 out of the arm's reach |
-| All | 382 / 500 = 76.4 % (72.5-79.9) | **494 / 500 = 98.8 % (97.4-99.4)** | |
+| Housing | 96 | **100** | - |
+| All | 382 / 500 = 76.4 % (72.5-79.9) | **493 / 500 = 98.6 % (97.1-99.3)** | |
 
-A recovered part takes 17.3 s (median, max 38.1 s) instead of 9.5 s.
+A recovered part takes 17.5 s (median, max 33.1 s) instead of 9.5 s.
 
 Knocks in the full trial never moved a part out of its compartment, so the re-pick is tested on its own: the same
 bench with `--fault misplace` moves the part, after the release, to a random spot in another, empty compartment
@@ -278,13 +285,13 @@ bench with `--fault misplace` moves the part, after the release, to a random spo
 |---|---|---|---|---|
 | Gear | 100 | 2 | 0 | 100 |
 | Bearing | 100 | 4 | 0 | 100 |
-| Shaft | 100 | 1 | 0 | 100 |
+| Shaft | 100 | 0 | 0 | 100 |
 | Bolt | 100 | 0 | 0 | 100 |
-| Housing | 96 | 24 | 4 | 100 |
-| All | **496 / 500 = 99.2 % (98.0-99.7)** | 31 | 4 | **500 / 500** |
+| Housing | 93 | 25 | 7 | 100 |
+| All | **493 / 500 = 98.6 % (97.1-99.3)** | 31 | 7 | **500 / 500** |
 
 None of the 1000 placements was reported correct while the part was in the wrong compartment. A re-picked part takes
-20.7 s (median, max 36.0 s). The 4 flagged housings were pushed into a corner at an angle where neither a grasp
+20.7 s (median, max 36.3 s). The 7 flagged housings were pushed into a corner at an angle where neither a grasp
 across their 45 mm width nor a push fits.
 
 **How much do the results depend on the contact physics?** Pushes, rolls, slides and the slip itself are MuJoCo
@@ -295,16 +302,16 @@ part mass +-15 %, contact time constant x0.5-2 (stiffer to softer contacts)
 
 | 100 episodes per part | Nominal physics | Randomized physics |
 |---|---|---|
-| Slip recovered | 494 / 500 = 98.8 % (97.4-99.4) | **484 / 500 = 96.8 % (94.9-98.0)** |
-| Misplaced part back in its compartment | 496 / 500 = 99.2 % (98.0-99.7) | **491 / 500 = 98.2 % (96.6-99.1)** |
+| Slip recovered | 493 / 500 = 98.6 % (97.1-99.3) | **487 / 500 = 97.4 % (95.6-98.5)** |
+| Misplaced part back in its compartment | 493 / 500 = 98.6 % (97.1-99.3) | **492 / 500 = 98.4 % (96.9-99.2)** |
 | Failures the robot did not notice | 0 | 0 |
 
 - Most of the extra slip failures are parts lost off the belt: with stiffer contacts a dropped part bounces further
-  (success 94.2 % in the stiffer half of the range, 98.4 % in the softer half). Lower belt and fixture friction cost
-  3-4 points the same way. Once the part is still on the belt, recovery works across the range.
-- Shafts were rolled off a guide 8 times under randomized physics, and recovered as at nominal physics.
-- A gear standing on its edge is a fragile balance in the model: with randomized contacts no gear stayed on its edge
-  (9 in 100 at nominal physics). So the push-over is shown only at nominal physics.
+  (success 95.8 % in the stiffer half of the range, 98.4 % in the softer half). Lower fixture friction costs
+  2 points the same way. Once the part is still on the belt, recovery works across the range.
+- Shafts were rolled off a guide 12 times under randomized physics, and recovered as at nominal physics.
+- A gear standing on its edge is a fragile balance in the model: with randomized contacts only 1 gear stayed on its
+  edge (6 in 100 at nominal physics). So the push-over is shown only at nominal physics.
 - The bench found one real weakness, now fixed: with soft contacts the pads sink up to 2.6 mm into each side of the
   10 mm bolt, and the first finger-opening check called a firm 37 N grip a miss. The pad force now decides, and the
   opening only catches fingers that closed on nothing.
@@ -338,26 +345,34 @@ What this shows and what it does not:
 | Drive | maxon DCX 16 L + GPX 16 3.9:1 gearmotor, 1:1 POM spur gears, Tr8x1.5 lead screw with right- and left-hand threads, bronze nuts |
 | Holding | Self-locking lead screw: the grip holds with the motor switched off |
 | Guide | HIWIN MGN9 rail with two MGN9C carriages |
-| Size | 134 x 56 mm, wrist face to fingertips 115 mm |
-| Mass | 580 g (CAD), 613 g including fasteners (BOM) |
+| Size | 134 x 56 mm (101 mm high with the camera), wrist face to fingertips 115 mm |
+| Wrist camera | Intel RealSense D405 (42 x 42 x 23 mm, 58 g) on an aluminium L-bracket on the cover, front glass flush with the jaw face |
+| Mass | 660 g (CAD), 696 g including fasteners (BOM) |
 
 One lead screw with opposite threads on each half moves both jaws symmetrically. Each jaw sits on its own carriage. A
 bronze nut slider pushes the jaw through a slot in the housing wall, and the carriages take the jaw moments.
 
+The wrist camera sits on top of the gripper, its lens 52 mm above the gripper axis, and looks along the gripper axis past the fingertips (they stay
+out of its view). Before a grasp the robot moves the camera straight above the part: it is then 114 mm or more from
+the top of the part, inside the D405's 70-500 mm working range (Calc, section 11 of the report). The simulated
+camera sits at the D405's depth origin, 3.7 mm behind the front glass. Until this version the wrist camera was only a
+point in the simulation, with no part, bracket or mass; adding them made the gripper 80 g heavier.
+
 ## Design results
 
-**Calculations: all 24 checks pass** ([full report](results/calc_report.md))
+**Calculations: all 30 checks pass** ([full report](results/calc_report.md))
 
 | Check | Value | Limit | Margin |
 |---|---|---|---|
-| Grip force needed, worst part (gear at its Sim peak acceleration), oily pads (mu 0.1), safety factor 2 | 25.3 N | 40 N | 1.6 |
+| Grip force needed, worst part (gear at its Sim peak acceleration), oily pads (mu 0.1), safety factor 2 | 25.0 N | 40 N | 1.6 |
 | Gear root stress, every grip (Lewis) | 10.8 MPa | 20 MPa | 1.8 |
 | Gear root stress, stall if the current limit fails | 30.8 MPa | 60 MPa | 1.9 |
 | Gearmotor stall torque at 15 V | 219 N*mm | >= 171 N*mm | 1.3 |
 | Gearmotor stall vs. gearhead intermittent torque | 243 N*mm | 250 N*mm | 1.03 |
 | Guide pitch moment M_P (MGN9C) | 2.61 N*m | 7.35 N*m | 2.8 |
 | Jaw screws: thread stripping in the carriage | 1.58 kN | 4.07 kN | 2.6 |
-| Load on the G1 wrist pitch joint, static | 1.33 N*m | 5 N*m | 3.7 |
+| Load on the G1 wrist pitch joint, static | 1.43 N*m | 5 N*m | 3.5 |
+| Wrist camera range at the look poses (D405: 70-500 mm) | 114-289 mm | 70 / 500 mm | 1.6 |
 
 **FEA of the jaw** (Sim, [script](tools/fea_finger.py)). The model has 57,787 quadratic tetrahedra, with 40 N applied
 on the pad. Peak von Mises stress is 11.9 MPa in the R1 root fillet, a margin of 36 to yield. Pad deflection is
@@ -366,12 +381,12 @@ design twice: the root fillet was added, and the carriages moved 5 mm outboard s
 
 ![FEA of the jaw](results/fea_finger.png)
 
-**Interference check** ([result](results/interference.txt)). All 19 parts are checked in pairs at both ends of the
+**Interference check** ([result](results/interference.txt)). All 21 parts are checked in pairs at both ends of the
 stroke. No clashes; the only overlap is the intended press fit of the gear on the lead screw.
 
-**Drawings** ([all sheets](docs/drawings/gripper_drawings.pdf)). The set has an assembly drawing with BOM and 9 part
+**Drawings** ([all sheets](docs/drawings/gripper_drawings.pdf)). The set has an assembly drawing with BOM and 10 part
 drawings in first-angle projection, toleranced to ISO 2768-mK, with hole tables, materials and masses.
-**BOM**: [docs/bom.md](docs/bom.md), 25 items.
+**BOM**: [docs/bom.md](docs/bom.md), 29 items.
 
 ## Bought parts and assumptions
 
@@ -386,6 +401,7 @@ and in the report.
 | Gearhead | Confirmed ratio, torque limits, efficiency, mass | [maxon GPX 16](https://www.maxongroup.com/medias/sys_master/root/9406695374878/Cataloge-Page-EN-381.pdf) |
 | Gearmotor length, output shaft, face screws | ASSUMED: check on the maxon configurator drawing (the CAD reserves 54 mm) | - |
 | G1 wrist flange holes | ASSUMED: Unitree publishes no wrist flange drawing | - |
+| Wrist camera D405 | Confirmed: 42 x 42 x 23 mm, 58 g, depth origin 3.7 mm behind the glass, ideal range 70-500 mm, depth field 87 x 58 deg. ASSUMED: spacing (25 mm) and depth of the two M3 threads on the back: check on the Intel drawing before making the bracket | [D405 product page](https://www.realsenseai.com/products/stereo-depth-camera-d405/), [D400 series datasheet](https://www.mouser.lt/datasheet/3/1020/1/Intel-RealSense-D400-Series-Datasheet-July-2023.pdf) |
 | POM gear allowable stress | ASSUMED (20 MPa fatigue, 60 MPa short-term): replace with VDI 2736 or the gear supplier's data | - |
 
 Open design point: the 15 V supply sits in a narrow window, at least 14.7 V for the jaw speed and at most 15.4 V to
@@ -413,7 +429,7 @@ uv run python tools/run_trials.py --episodes 500  # -> results/pick_place_ground
 uv run python tools/sim_loads.py                  # -> results/sim_loads.json
 uv run python tools/reachability.py               # -> results/reachability.*
 uv run python tools/make_demo.py                  # -> out/demo_milestone1.mp4
-uv run python tools/make_demo_full.py             # -> out/demo_full.mp4 (phases 1-7, about 5 min of video)
+uv run python tools/make_demo_full.py             # -> out/demo_full.mp4 (phases 1-7, about 6.5 min of video)
 ```
 
 Cameras and PartNet (phase 4):

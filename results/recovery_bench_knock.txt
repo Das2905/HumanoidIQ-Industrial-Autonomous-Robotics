@@ -3,12 +3,12 @@ up to 2 retries; PartNet + wrist camera. 95 % intervals are Wilson score interva
 Nominal physics.
 
 part          placed         95 % CI  check: ok / second look / re-picked (slid) / flagged   silent
-gear       100/100    96.3-100.0 %         100 /   0 /   0 ( 0) /   0         0
-bearing    100/100    96.3-100.0 %         100 /   0 /   0 ( 0) /   0         0
+gear       100/100    96.3-100.0 %          89 /  11 /   0 ( 0) /   0         0
+bearing    100/100    96.3-100.0 %          95 /   5 /   0 ( 0) /   0         0
 shaft      100/100    96.3-100.0 %         100 /   0 /   0 ( 0) /   0         0
-bolt       100/100    96.3-100.0 %         100 /   0 /   0 ( 0) /   0         0
+bolt       100/100    96.3-100.0 %          92 /   8 /   0 ( 0) /   0         0
 housing    100/100    96.3-100.0 %         100 /   0 /   0 ( 0) /   0         0
 all        500/500    99.2-100.0 %
 
-robot cycle time of a recovered part: median 9.9 s, max 10.5 s
-simulated in 179 s wall time on 5 processes
+robot cycle time of a recovered part: median 9.9 s, max 11.1 s
+simulated in 155 s wall time on 5 processes

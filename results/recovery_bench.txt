@@ -3,12 +3,12 @@ up to 2 retries; PartNet + wrist camera. 95 % intervals are Wilson score interva
 Nominal physics.
 
 part        recovered        95 % CI  pushed over / rolled  failures
-gear        99/100    94.6- 99.8 %      9 / 0             {'lost': 1}
-bearing    100/100    96.3-100.0 %      1 / 0             -
-shaft       97/100    91.5- 99.0 %      0 / 6             {'grasp_miss': 1, 'ik_fail_place': 2}
+gear        98/100    93.0- 99.4 %      6 / 0             {'upright': 1, 'lost': 1}
+bearing     99/100    94.6- 99.8 %      0 / 0             {'lost': 1}
+shaft       96/100    90.2- 98.4 %      0 / 4             {'lost': 2, 'ik_fail_place': 1, 'at_guide': 1}
 bolt       100/100    96.3-100.0 %      0 / 0             -
-housing     98/100    93.0- 99.4 %      0 / 0             {'ik_fail_pick': 2}
-all        494/500    97.4- 99.4 %
+housing    100/100    96.3-100.0 %      0 / 0             -
+all        493/500    97.1- 99.3 %
 
-robot cycle time of a recovered part: median 17.3 s, max 38.1 s
-simulated in 422 s wall time on 5 processes
+robot cycle time of a recovered part: median 17.5 s, max 33.1 s
+simulated in 334 s wall time on 5 processes

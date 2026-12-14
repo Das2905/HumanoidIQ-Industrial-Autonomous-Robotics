@@ -1,5 +1,5 @@
-opening 6 mm (19 parts, 171 pairs)
+opening 6 mm (21 parts, 210 pairs)
   lead_screw / gear_screw: 13.98 mm^3  allowed (press fit, gear bore 8.8 on the knurled 9.0 seat)
-opening 60 mm (19 parts, 171 pairs)
+opening 60 mm (21 parts, 210 pairs)
   lead_screw / gear_screw: 13.98 mm^3  allowed (press fit, gear bore 8.8 on the knurled 9.0 seat)
 result: no clashes

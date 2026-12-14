@@ -71,7 +71,7 @@ def build_spec():
     spec = mujoco.MjSpec()
     spec.modelname = "grasp_env"
     spec.compiler.alignfree = False
-    for name in ["conveyor", "gripper_palm", "finger_left", "finger_right"]:
+    for name in ["conveyor", "gripper_palm", "wrist_camera", "finger_left", "finger_right"]:
         S._mesh(spec, name)
         spec.mesh(name).inertia = mujoco.mjtMeshInertia.mjMESH_INERTIA_SHELL
     for name in P.COMPONENTS:

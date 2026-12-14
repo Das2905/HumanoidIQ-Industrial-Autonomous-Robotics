@@ -1,17 +1,17 @@
 {
  "grip_force_worst": {
-  "value": 25.256380110463496,
+  "value": 24.962788540910417,
   "limit": 40.0,
   "unit": "N",
   "ok": true,
-  "margin": 1.5837582355449407
+  "margin": 1.6023850834791857
  },
  "bolt_torsion": {
-  "value": 0.0013761310287760018,
+  "value": 0.001374826509927216,
   "limit": 0.04,
   "unit": "N*m",
   "ok": true,
-  "margin": 29.066999554234275
+  "margin": 29.09458008786696
  },
  "screw_vonmises": {
   "value": 1.9900868659072057,
@@ -114,11 +114,11 @@
   "margin": 1.948367149031733
  },
  "guide_MP": {
-  "value": 2.6127895347827748,
+  "value": 2.612175885387847,
   "limit": 7.35,
   "unit": "N*m",
   "ok": true,
-  "margin": 2.8130853641876183
+  "margin": 2.813746211009331
  },
  "guide_MY": {
   "value": 0.6,
@@ -128,11 +128,11 @@
   "margin": 12.25
  },
  "guide_C0": {
-  "value": 22.86122139744037,
+  "value": 22.827961267633988,
   "limit": 2550.0,
   "unit": "N",
   "ok": true,
-  "margin": 111.5425967698081
+  "margin": 111.70511330836403
  },
  "finger_stress": {
   "value": 6.647727272727273,
@@ -148,11 +148,11 @@
   "delta_um": 11.751735450741727
  },
  "jaw_screw_tension": {
-  "value": 130.63947673913873,
+  "value": 130.60879426939235,
   "limit": 1577.408,
   "unit": "N",
   "ok": true,
-  "margin": 12.074512539190374
+  "margin": 12.077349069974986
  },
  "jaw_screw_thread_strip": {
   "value": 1577.408,
@@ -162,11 +162,11 @@
   "margin": 2.5811356852839418
  },
  "wrist_pitch_static": {
-  "value": 1.3344772853961715,
+  "value": 1.4344452949669748,
   "limit": 5.0,
   "unit": "N*m",
   "ok": true,
-  "margin": 3.746785392840636
+  "margin": 3.4856679564870507
  },
  "conveyor_power": {
   "value": 0.9106091919528521,
@@ -174,5 +174,47 @@
   "unit": "W",
   "ok": true,
   "margin": 10.981659408197324
+ },
+ "cam_bracket_upright_bending": {
+  "value": 0.9483000000000001,
+  "limit": 240.0,
+  "unit": "MPa",
+  "ok": true,
+  "margin": 253.08446694084148
+ },
+ "cam_bracket_screw_tension": {
+  "value": 7.863601218751299,
+  "limit": 833.3333333333333,
+  "unit": "N",
+  "ok": true,
+  "margin": 105.97349867465208
+ },
+ "cam_bracket_thread_strip_cover": {
+  "value": 833.3333333333333,
+  "limit": 2442.9024474314233,
+  "unit": "N",
+  "ok": true,
+  "margin": 2.9314829369177082
+ },
+ "cam_screw_thread_strip_camera": {
+  "value": 666.6666666666665,
+  "limit": 1628.6016316209489,
+  "unit": "N",
+  "ok": true,
+  "margin": 2.442902447431424
+ },
+ "wrist_cam_min_range": {
+  "value": 113.69999999999995,
+  "limit": 70.0,
+  "unit": "mm",
+  "ok": true,
+  "margin": 1.6242857142857134
+ },
+ "wrist_cam_max_range": {
+  "value": 288.69999999999993,
+  "limit": 500.0,
+  "unit": "mm",
+  "ok": true,
+  "margin": 1.7319016279875308
  }
 }

@@ -117,6 +117,37 @@ DRIVE = dict(
 )
 
 
+# Wrist camera: Intel RealSense D405 on an L-bracket on top of the cover, looking along the gripper axis past the
+# fingertips. Datasheet (Intel RealSense D400 Series, D405 mechanical dimensions): 42 x 42 x 23 mm, 58 g, two M3
+# mounting threads on the back face, depth start point 3.7 mm behind the front glass, ideal range 70-500 mm,
+# depth FOV 87 x 58 deg.
+WRIST_CAM = dict(
+    model="Intel RealSense D405", width=42.0, height=42.0, depth=23.0, mass_kg=0.058,
+    glass_to_origin=3.7,                        # mm, depth origin behind the front glass (datasheet 4.8)
+    min_range=70.0, max_range=500.0, fovy=58.0,
+    back_m3=(25.0, 0.0),                        # ASSUMED: 2 x M3 on the back, 25 mm apart across, at mid-height
+    m3_depth=3.0,                               # ASSUMED usable thread depth in the camera housing
+    bracket_t=3.0,                              # EN AW-6082 T6 plate
+    bracket_x=(14.0, 44.0),                     # base plate on the cover, x range (cover: x 8-45)
+    bracket_screws=[(20.0, 12.0), (20.0, -12.0)],   # (x, y) 2 x M3 into the 3 mm cover, tapped through
+)
+
+
+def wrist_cam_box_mm():
+    """D405 body in the gripper frame (mm): x0, x1, y0, y1, z0, z1. Front glass flush with the jaw face, sitting on
+    the bracket base plate on top of the cover; the back face against the bracket's upright."""
+    c, g = WRIST_CAM, GRIPPER
+    x1 = jaw_face_x(); z0 = g["palm"][2] / 2 + c["bracket_t"]
+    return x1 - c["depth"], x1, -c["width"] / 2, c["width"] / 2, z0, z0 + c["height"]
+
+
+def wrist_cam_pos_m():
+    """Optical origin of the wrist camera in the gripper frame (m): centre of the front face, 3.7 mm behind the
+    glass (the stereo pair is modelled as one camera at the face centre)."""
+    x0, x1, y0, y1, z0, z1 = wrist_cam_box_mm()
+    return ((x1 - WRIST_CAM["glass_to_origin"]) / 1000.0, 0.0, (z0 + z1) / 2000.0)
+
+
 def jaw_face_x():
     """x of the carriage tops, where the jaws sit (finger roots), mm."""
     return GRIPPER["flange_t"] + GRIPPER["housing_len"] + RAIL["height"]

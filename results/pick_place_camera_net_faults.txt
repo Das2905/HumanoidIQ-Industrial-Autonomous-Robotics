@@ -11,11 +11,11 @@ shaft      450/500    87.1- 92.3 %  {'dropped': 50}
 all        2260/2500   89.2- 91.5 %  {'dropped': 240}
 overall success rate 90.4 %
 
-placement error (part centre to compartment centre), placed parts: median 1.8 mm, 95th percentile 11.5 mm, max 44.1 mm
+placement error (part centre to compartment centre), placed parts: median 1.7 mm, 95th percentile 11.4 mm, max 44.5 mm
 robot cycle time (belt stopped -> back at ready), placed parts: median 9.54 s, max 10.20 s (excludes belt travel)
 
 perception: class correct 100.00 % (0 wrong of 2500); centre error (correct class, includes camera calibration error):
   head camera:  median 4.2 mm, 95th percentile 8.3 mm, max 12.7 mm
-  final (after the wrist camera): median 0.9 mm, 95th percentile 1.8 mm, max 2.9 mm
+  final (after the wrist camera): median 0.9 mm, 95th percentile 1.9 mm, max 3.0 mm
 
-simulated in 1566 s wall time on 5 processes
+simulated in 873 s wall time on 8 processes

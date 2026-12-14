@@ -60,6 +60,8 @@ def load_inputs():
         a = next(i for i in range(m.nu) if m.actuator_trnid[i, 0] == m.joint(jn).id)
         lim[jn] = float(m.actuator_forcerange[a, 1])
     wrist["limits"] = lim
+    from sim.pick_place import HOVER_Z, CHECK_TCP_Z   # TCP heights of the wrist looks (wrist camera range check)
+    wrist["hover_z"], wrist["check_tcp_z"] = HOVER_Z, CHECK_TCP_Z
     with open(cache, "w") as f:
         json.dump(dict(parts=parts, wrist=wrist, note="from the MuJoCo scene (sim/scene.py); used when sim/ is absent"),
                   f, indent=1)
@@ -490,6 +492,82 @@ def main():
         ["chosen", f"{CONV['motor_power_w']:.0f} W gearmotor class (efficiency of a small worm/spur gearbox "
                    "0.4-0.7, plus margin for a heavier belt)"]])
     r.check("conveyor_power", P_roll / 0.4, CONV["motor_power_w"], "W")
+
+    # ---------------------------------------------------------------- 11 wrist camera
+    r.h("11. Wrist camera (Intel RealSense D405) and its bracket")
+    C = P.WRIST_CAM
+    x0c, x1c, y0c, y1c, z0c, z1c = P.wrist_cam_box_mm()
+    m_cam = C["mass_kg"]; m_br = next(p["mass_kg"] for p in mp["static"]["parts"] if p["part"] == "camera_bracket")
+    t_br = C["bracket_t"]; zb = z0c - t_br; b_br = y1c - y0c
+    a_d = 5 * G_ACC                                             # design shock: a bump against a station, ASSUMED 5 g
+    r.p(f"The D405 ({C['width']:.0f} x {C['height']:.0f} x {C['depth']:.0f} mm, {m_cam * 1000:.0f} g, datasheet) "
+        f"sits on an L-bracket ({m_br * 1000:.1f} g, EN AW-6082 T6, {t_br:.0f} mm walls, drawing HIQ-G-012) on top of "
+        f"the cover, its front glass flush with the jaw face (x = {x1c:.0f} mm), looking along the gripper axis. "
+        "Both are in the static group above, so section 9 includes them. Loads are checked for a "
+        f"{a_d / G_ACC:.0f} g shock (ASSUMED: a bump against a station), far above the measured "
+        f"{a_max:.1f} m/s^2 (Sim).")
+    r.p()
+    h_cg = (z0c + z1c) / 2 - z0c                                # camera centre above the base plate top
+    F_cam = m_cam * a_d
+    M_up = F_cam * h_cg                                         # N*mm, load along the gripper axis, upright as cantilever
+    W_up = b_br * t_br ** 2 / 6
+    sig_up = M_up / W_up
+    ok, sf = r.check("cam_bracket_upright_bending", sig_up, MAT["EN AW-6082 T6"]["Rp"], "MPa")
+    r.p(f"Upright as a cantilever from the base, the camera's whole inertia force F = m a = {F_cam:.2f} N at its centre "
+        f"{h_cg:.0f} mm above the base (ignoring the support of the base plate under the camera): M = {M_up:.0f} N*mm, "
+        f"W = b t^2/6 = {W_up:.0f} mm^3, sigma = **{sig_up:.2f} MPa** against Rp0.2 "
+        f"{MAT['EN AW-6082 T6']['Rp']:.0f} MPa: margin **{sf:.0f}**. The bracket is sized by the screws and by "
+        "stiffness (camera pointing), not by strength.")
+    r.p()
+    # base to cover: 2 x M3 x 6 into the 3 mm cover; tipping about the back edge of the base plate
+    (xs, ys), _ = C["bracket_screws"]
+    lever = xs - C["bracket_x"][0]
+    h_all = ((z0c + z1c) / 2 - zb)
+    M_tip = (m_cam + m_br) * a_d * h_all
+    F_sc = M_tip / lever / 2
+    T_tq = 0.5; FV3 = T_tq * 1000 / (0.2 * 3.0)                 # 0.5 N*m, nut factor 0.2
+    tau_al = 0.6 * MAT["EN AW-6082 T6"]["Rp"]
+    F_str_cover = 0.6 * math.pi * 3.0 * 3.0 * tau_al
+    ok1, sf1 = r.check("cam_bracket_screw_tension", F_sc, FV3, "N")
+    ok2, sf2 = r.check("cam_bracket_thread_strip_cover", FV3, F_str_cover, "N")
+    r.p(f"Base to cover, 2 x M3 x 6 (8.8) into the {GR["wall"]:.0f} mm cover, tapped through. Tipping about the back "
+        f"edge of the base (lever to the screws {lever:.0f} mm, camera and bracket centre {h_all:.0f} mm up): "
+        f"{F_sc:.1f} N per screw against the preload F_V = T / (0.2 d) = {FV3:.0f} N at {T_tq} N*m: margin "
+        f"**{sf1:.0f}**. Thread in the cover, engaged length 3 mm (the cover thickness): stripping about "
+        f"0.6 pi d L_e tau = {F_str_cover:.0f} N (tau = 0.6 Rp0.2 = {tau_al:.0f} MPa) against the preload: "
+        f"margin **{sf2:.1f}**. Use a thread locker (vibration), not a higher torque.")
+    r.p()
+    T_cam = 0.4; FV_cam = T_cam * 1000 / (0.2 * 3.0); Le_cam = 2.0
+    F_str_cam = 0.6 * math.pi * 3.0 * Le_cam * tau_al
+    ok3, sf3 = r.check("cam_screw_thread_strip_camera", FV_cam, F_str_cam, "N")
+    r.p(f"Camera to bracket, 2 x M3 x 5 through the {t_br:.0f} mm upright: {Le_cam:.0f} mm into the camera's back "
+        f"threads (thread depth {C['m3_depth']:.0f} mm and spacing {C['back_m3'][0]:.0f} mm ASSUMED; housing taken "
+        f"as aluminium, ASSUMED). At {T_cam} N*m, F_V = {FV_cam:.0f} N against about {F_str_cam:.0f} N: margin "
+        f"**{sf3:.1f}**. The camera's weight in the cell (gripper pointing down) pulls on these screws: "
+        f"{m_cam * a_d / 2:.1f} N each at {a_d / G_ACC:.0f} g, far below the preload.")
+    r.p()
+    # optics: range at the wrist look, fingers outside the field of view
+    cam = P.wrist_cam_pos_m(); tcp_m = P.tcp_offset_m()
+    h_look = wrist["hover_z"] + (tcp_m - cam[0]) - P.SURFACE_Z
+    tallest = max(2 * g_["half_h"] for g_ in P.part_geometry().values())
+    d_min = h_look - tallest
+    h_high = wrist["check_tcp_z"] + (tcp_m - cam[0]) - P.SURFACE_Z
+    ok4, sf4 = r.check("wrist_cam_min_range", d_min * 1000, C["min_range"], "mm", sense=">=")
+    ok5, sf5 = r.check("wrist_cam_max_range", h_high * 1000, C["max_range"], "mm")
+    x_tip = P.jaw_face_x() + GR["finger_len"]
+    z_ray = cam[2] * 1000 - (x_tip - cam[0] * 1000) * math.tan(math.radians(C["fovy"] / 2))
+    z_fing = GR["finger_w"] / 2
+    r.table(["wrist camera (Calc)", "value"], [
+        ["depth origin in the gripper frame", f"x {cam[0] * 1000:.1f}, y 0, z {cam[2] * 1000:.1f} mm "
+                                              f"({C['glass_to_origin']} mm behind the glass, datasheet)"],
+        ["camera above the belt at the wrist look (TCP at HOVER_Z)", f"{h_look * 1000:.0f} mm"],
+        [f"nearest part top (tallest part, {tallest * 1000:.0f} mm)", f"{d_min * 1000:.0f} mm, D405 ideal range "
+                                                                    f"{C['min_range']:.0f}-{C['max_range']:.0f} mm"],
+        ["camera above the rack floor at the high look", f"{h_high * 1000:.0f} mm"],
+        ["lower edge of the view at the fingertips", f"z {z_ray:.1f} mm vs finger top z {z_fing:.0f} mm: "
+                                                     f"{'fingers out of view' if z_ray > z_fing else 'fingers IN view'}"]])
+    r.p("The simulated camera is a single 640 x 480 view with a 58 deg vertical field at the depth origin (the D405's "
+        "depth field is 87 x 58 deg); its depth noise grows with the square of the distance (sim/camera.py).")
 
     # ---------------------------------------------------------------- summary
     r.h("Summary of checks")

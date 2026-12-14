@@ -148,14 +148,21 @@ def add_gripper(spec, parent=None, pos=(HAND_MOUNT_X, 0, 0), quat=(1, 0, 0, 0)):
     mp = _gripper_masses()
     gb = wrist.add_body(name="gripper", pos=list(pos), quat=list(quat))
     gb.mass = mp["static"]["mass_kg"]; gb.ipos = mp["static"]["com_m"]
-    gb.inertia = [6e-4, 4e-4, 6e-4]                                         # box estimate, 124 x 56 x 55 mm
+    gb.fullinertia = mp["static"]["inertia_kgm2"]                           # from the CAD solids (cad/build.py)
     gb.explicitinertial = True
     _visual(gb, "gripper_palm", COLOURS["gripper"])
+    _visual(gb, "wrist_camera", COLOURS["dark"])
     _box(gb, "flange_col", (g["flange_t"] / 2 * MM, 0, 0), (g["flange_t"] / 2 * MM, g["flange_d"] / 2 * MM, g["flange_d"] / 2 * MM))
     _box(gb, "palm_col", (g["flange_t"] * MM + palm_len / 2, 0, 0), (palm_len / 2, palm_w / 2, palm_h / 2))
     gb.add_site(name="tcp", pos=[P.tcp_offset_m(), 0, 0], size=[0.006, 0, 0], rgba=[1, 0.3, 0.1, 1], group=2)
-    gb.add_camera(name="wrist_cam", pos=[g["flange_t"] * MM + palm_len, 0, palm_h / 2 + 0.01],
-                  xyaxes=[0, -1, 0, 0, 0, 1], fovy=58)      # looks along the gripper axis: close-range RGB-D (D405 class)
+    # wrist RGB-D camera (Intel RealSense D405) on its bracket on top of the cover, front glass flush with the jaw
+    # face; the camera frame sits at the depth origin, 3.7 mm behind the glass (cad/params.py WRIST_CAM)
+    x0c, x1c, y0c, y1c, z0c, z1c = (v * MM for v in P.wrist_cam_box_mm())
+    x0c -= P.WRIST_CAM["bracket_t"] * MM                                    # the bracket upright behind the camera
+    _box(gb, "wrist_cam_col", ((x0c + x1c) / 2, 0, (z0c + z1c) / 2), ((x1c - x0c) / 2, (y1c - y0c) / 2, (z1c - z0c) / 2))
+    bx0, bx1 = (v * MM for v in P.WRIST_CAM["bracket_x"])
+    _box(gb, "cam_bracket_col", ((bx0 + x1c) / 2, 0, (palm_h / 2 + z0c) / 2), ((x1c - bx0) / 2, (y1c - y0c) / 2, (z0c - palm_h / 2) / 2))
+    gb.add_camera(name="wrist_cam", pos=list(P.wrist_cam_pos_m()), xyaxes=[0, -1, 0, 0, 0, 1], fovy=P.WRIST_CAM["fovy"])
 
     # jaw bodies sit at the gripper origin; their meshes are modelled in the gripper frame with the pad face at y = 0,
     # and the slide joint value is the pad's distance from the centre plane (half the opening)
@@ -225,7 +232,7 @@ def build_spec():
     spec.modelname = "humanoid_iq_workstation"
     spec.compiler.alignfree = False          # keep each part's body frame = its CAD frame (grasp points are given in it)
     spec.compiler.meshdir = os.path.join(ROOT, "thirdparty", "unitree_g1", "assets")
-    for name in ["conveyor", "rack", "inspection", "reject_bin", "gripper_palm", "finger_left", "finger_right"]:
+    for name in ["conveyor", "rack", "inspection", "reject_bin", "gripper_palm", "wrist_camera", "finger_left", "finger_right"]:
         _mesh(spec, name)
         spec.mesh(name).inertia = mujoco.mjtMeshInertia.mjMESH_INERTIA_SHELL
     for name in P.COMPONENTS:                                               # exact volume: bores stay empty

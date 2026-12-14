@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from cad import params as P  # noqa: E402
 
-G, R, D = P.GRIPPER, P.RAIL, P.DRIVE
+G, R, D, C = P.GRIPPER, P.RAIL, P.DRIVE, P.WRIST_CAM
 
 
 def cad_mass(mp, part):
@@ -66,6 +66,14 @@ def items():
         (24, "-", "Socket head cap screw M3 x 10 (motor plate to floor)", 2, "buy", "ISO 4762 8.8", 0.9, ""),
         (25, "-", "Screw M2 x 4 (gearhead to motor plate)", 2, "buy", "ISO 4762 / maxon", 0.2,
          "thread and length to suit the gearhead face (ASSUMED)"),
+        (26, "HIQ-G-012", "Camera bracket (L, 3 mm walls)", 1, "make", "EN AW-6082 T6", m("camera_bracket"),
+         "drawing HIQ-G-012"),
+        (27, "-", "Depth camera Intel RealSense D405 (42 x 42 x 23 mm), USB-C", 1, "buy", "Intel",
+         C["mass_kg"] * 1000, "datasheet mass; back thread spacing and depth ASSUMED until the Intel drawing is checked"),
+        (28, "-", "Socket head cap screw M3 x 6 (bracket to cover)", 2, "buy", "ISO 4762 8.8", 0.7,
+         "into the 3 mm cover, tapped through; 0.5 N*m"),
+        (29, "-", "Socket head cap screw M3 x 5 (camera to bracket)", 2, "buy", "ISO 4762 8.8", 0.6,
+         "2 mm into the camera's back threads; 0.4 N*m"),
     ]
 
 

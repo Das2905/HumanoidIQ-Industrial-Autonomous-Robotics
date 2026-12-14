@@ -1,13 +1,13 @@
 Grasp policies in the RL grasp environment (Sim): 1000 episodes each, the same episodes for every policy; success = the part is held after a 6 cm lift; 95 % Wilson intervals
 
 start error 4 mm (1 sigma)
-  SAC policy (wrist depth, closed loop)      1000/1000 = 100.0 % (99.6-100.0)   9.0 steps  bearing 100 bolt 100 gear 100 housing 100 shaft 100
-  scripted, from the head estimate            947/1000 =  94.7 % (93.1-95.9)   9.0 steps  bearing 87 bolt 99 gear 93 housing 95 shaft 100
-  scripted, from the true pose (reference)    996/1000 =  99.6 % (99.0-99.8)   9.0 steps  bearing 98 bolt 100 gear 100 housing 100 shaft 100
+  SAC policy (wrist depth, closed loop)       986/1000 =  98.6 % (97.7-99.2)   9.2 steps  bearing 100 bolt 96 gear 100 housing 98 shaft 99
+  scripted, from the head estimate            943/1000 =  94.3 % (92.7-95.6)   9.0 steps  bearing 86 bolt 99 gear 92 housing 95 shaft 100
+  scripted, from the true pose (reference)    991/1000 =  99.1 % (98.3-99.5)   9.0 steps  bearing 97 bolt 100 gear 99 housing 100 shaft 100
 
 start error 8 mm (1 sigma)
-  SAC policy (wrist depth, closed loop)       993/1000 =  99.3 % (98.6-99.7)   9.1 steps  bearing 99 bolt 98 gear 100 housing 99 shaft 100
-  scripted, from the head estimate            773/1000 =  77.3 % (74.6-79.8)   9.0 steps  bearing 62 bolt 96 gear 70 housing 60 shaft 99
-  scripted, from the true pose (reference)    997/1000 =  99.7 % (99.1-99.9)   9.0 steps  bearing 99 bolt 100 gear 100 housing 100 shaft 100
+  SAC policy (wrist depth, closed loop)       983/1000 =  98.3 % (97.3-98.9)   9.3 steps  bearing 100 bolt 94 gear 100 housing 99 shaft 98
+  scripted, from the head estimate            772/1000 =  77.2 % (74.5-79.7)   9.0 steps  bearing 62 bolt 96 gear 70 housing 59 shaft 99
+  scripted, from the true pose (reference)    992/1000 =  99.2 % (98.4-99.6)   9.0 steps  bearing 97 bolt 100 gear 100 housing 100 shaft 100
 
-evaluated in 182 s
+evaluated in 131 s

@@ -8,7 +8,7 @@ All results in this report are **Calc** (hand calculation from the CAD and catal
 |---|---|---|---|
 | static | flange | EN AW-6082 T6 | 31.5 |
 | static | housing | EN AW-6082 T6 | 163.4 |
-| static | cover | EN AW-6082 T6 | 40.0 |
+| static | cover | EN AW-6082 T6 | 39.9 |
 | static | bearing_block_l | EN AW-6082 T6 | 12.0 |
 | static | bearing_block_r | EN AW-6082 T6 | 12.0 |
 | static | lead_screw | 1.4305 stainless steel | 38.8 |
@@ -17,12 +17,14 @@ All results in this report are **Calc** (hand calculation from the CAD and catal
 | static | gearmotor | bought, maxon DCX 16 L + GPX 16 3.9:1 | 62.0 |
 | static | motor_plate | EN AW-6082 T6 | 12.9 |
 | static | rail | steel (MGN9, bought) | 49.4 |
+| static | camera_bracket | EN AW-6082 T6 | 22.2 |
+| static | camera | bought, Intel RealSense D405 | 58.0 |
 | jaw (x2) | carriage | steel (MGN9C, bought) | 16.0 |
 | jaw (x2) | jaw | EN AW-7075 T6 | 40.3 |
 | jaw (x2) | nut_slider | CuSn7 bronze | 20.1 |
 | jaw (x2) | pad | NBR 70 Shore A | 1.4 |
 
-Gripper total **580.4 g** (static group 424.6 g, each jaw group 77.9 g). Bought parts use catalogue or ASSUMED masses (gearmotor 62 g ASSUMED, MGN9C 16 g reseller listing).
+Gripper total **660.5 g** (static group 504.7 g, each jaw group 77.9 g). Bought parts use catalogue or ASSUMED masses (gearmotor 62 g ASSUMED, MGN9C 16 g reseller listing).
 
 | workpiece | mass g | COM offset from grasp point mm |
 |---|---|---|
@@ -40,14 +42,14 @@ Governing case: the larger of the planned acceleration magnitude and the peak me
 
 | part | m g | a m/s^2 | F_req dry N | F_req oily N |
 |---|---|---|---|---|
-| gear | 135 | 8.9 (Sim) | 4.2 | 25.3 |
+| gear | 135 | 8.7 (Sim) | 4.2 | 25.0 |
 | bearing | 149 | 1.6 | 2.8 | 17.0 |
-| shaft | 142 | 4.1 (Sim) | 3.3 | 19.7 |
+| shaft | 142 | 4.1 (Sim) | 3.3 | 19.6 |
 | bolt | 42 | 4.5 (Sim) | 1.0 | 6.0 |
-| housing | 182 | 2.3 (Sim) | 3.7 | 22.1 |
+| housing | 182 | 2.3 (Sim) | 3.7 | 22.0 |
 
-Worst case 25.3 N <= 40 N: **OK** (margin 1.58 on top of SF 2.0).
-Bolt held off its centre of mass (e = 2.29 mm): tipping moment 1.38 N*mm; friction moment of two 20 mm line contacts at mu 0.1 = 2*mu*F*L/4 = 40.0 N*mm, margin **29.1** (oily).
+Worst case 25.0 N <= 40 N: **OK** (margin 1.60 on top of SF 2.0).
+Bolt held off its centre of mass (e = 2.29 mm): tipping moment 1.37 N*mm; friction moment of two 20 mm line contacts at mu 0.1 = 2*mu*F*L/4 = 40.0 N*mm, margin **29.1** (oily).
 Sim cross-check: peak pad force 40.3 N per pad (force-limited drive). Latest trial set (Sim): 2500/2500 parts placed, 0 dropped from the gripper.
 
 ## 3. Lead screw Tr8x1.5 (RH/LH), bronze nut sliders
@@ -111,7 +113,7 @@ The clamp force F acts on the pad, along the rail; the nut that pushes the jaw s
 
 | moment | calculation | value N*m | static rating N*m | margin |
 |---|---|---|---|---|
-| M_P (pitch) | 40 N x 64 mm + jaw and half part (m 153 g, a 8.9) x 18.4 mm | 2.61 | 7.35 | 2.8 |
+| M_P (pitch) | 40 N x 64 mm + jaw and half part (m 153 g, a 8.7) x 18.4 mm | 2.61 | 7.35 | 2.8 |
 | M_Y (yaw) | 40 N x 15 mm | 0.60 | 7.35 | 12.2 |
 
 Static safety factor >= 2 is the usual minimum for a guide with light shock: OK. Ratings from the HIWIN MG series catalogue (MGN9C: C = 1.86 kN, C0 = 2.55 kN, M_R = 11.76, M_P = M_Y = 7.35 N*m). Direct load is negligible against C0 (margin 112). If the margin has to grow, the MGN9H (block 39.9 instead of 28.9 mm) is rated M_P = M_Y = 18.62 N*m. Mounting per the catalogue: block screws M3 at 1.86 N*m, rail screws M3 on aluminium at 0.98 N*m; rail end distance E kept <= P/2 = 10 mm (7 holes on the 130 mm rail give E = 5 mm, below HIWIN's standard 7.5 mm: confirm with HIWIN when ordering the cut length).
@@ -140,17 +142,17 @@ Worst static case: gripper axis horizontal, so every mass acts with its full lev
 | mass | g | lever mm | torque N*m |
 |---|---|---|---|
 | wrist yaw link (Menagerie; still includes the removed hand) | 255 | 116.8 | 0.292 |
-| gripper static group | 425 | 114.6 | 0.478 |
+| gripper static group | 505 | 116.6 | 0.577 |
 | two jaw groups | 156 | 150.8 | 0.231 |
 | heaviest part (housing) at the TCP | 182 | 187.5 | 0.335 |
 
-Static wrist pitch torque **1.33 N*m**, with the peak measured part acceleration (8.9 m/s^2 Sim) added as if it were vertical: 2.55 N*m, against the G1 wrist pitch/yaw actuator limit 5 N*m (model value): margin **3.7** static, **2.0** dynamic. In the cell the gripper points down, so the gravity lever is small and the measured torques are lower:
+Static wrist pitch torque **1.43 N*m**, with the peak measured part acceleration (8.7 m/s^2 Sim) added as if it were vertical: 2.70 N*m, against the G1 wrist pitch/yaw actuator limit 5 N*m (model value): margin **3.5** static, **1.8** dynamic. In the cell the gripper points down, so the gravity lever is small and the measured torques are lower:
 
 | joint (Sim, 20 episodes) | median N*m | 99th pct N*m | peak N*m | limit N*m |
 |---|---|---|---|---|
-| roll | 0.31 | 0.71 | 1.06 | 25 |
-| pitch | 0.02 | 0.40 | 0.77 | 5 |
-| yaw | 0.04 | 0.39 | 1.06 | 5 |
+| roll | 0.32 | 0.74 | 1.13 | 25 |
+| pitch | 0.05 | 0.42 | 0.81 | 5 |
+| yaw | 0.04 | 0.40 | 1.10 | 5 |
 
 The servo model feeds the commanded joint velocity forward (as the G1's own joint controller does with its velocity target); without it, MuJoCo's position actuator damps the absolute joint velocity and fast joint moves saturated the 5 N*m wrist actuators even with the hand empty.
 
@@ -166,12 +168,32 @@ Belt 1.96 m x 180 mm at 2.0 kg/m^2 (ASSUMED 2-ply PVC): 0.70 kg; all five workpi
 | chosen | 10 W gearmotor class (efficiency of a small worm/spur gearbox 0.4-0.7, plus margin for a heavier belt) |
 
 
+## 11. Wrist camera (Intel RealSense D405) and its bracket
+
+The D405 (42 x 42 x 23 mm, 58 g, datasheet) sits on an L-bracket (22.2 g, EN AW-6082 T6, 3 mm walls, drawing HIQ-G-012) on top of the cover, its front glass flush with the jaw face (x = 55 mm), looking along the gripper axis. Both are in the static group above, so section 9 includes them. Loads are checked for a 5 g shock (ASSUMED: a bump against a station), far above the measured 8.7 m/s^2 (Sim).
+
+Upright as a cantilever from the base, the camera's whole inertia force F = m a = 2.84 N at its centre 21 mm above the base (ignoring the support of the base plate under the camera): M = 60 N*mm, W = b t^2/6 = 63 mm^3, sigma = **0.95 MPa** against Rp0.2 240 MPa: margin **253**. The bracket is sized by the screws and by stiffness (camera pointing), not by strength.
+
+Base to cover, 2 x M3 x 6 (8.8) into the 3 mm cover, tapped through. Tipping about the back edge of the base (lever to the screws 6 mm, camera and bracket centre 24 mm up): 7.9 N per screw against the preload F_V = T / (0.2 d) = 833 N at 0.5 N*m: margin **106**. Thread in the cover, engaged length 3 mm (the cover thickness): stripping about 0.6 pi d L_e tau = 2443 N (tau = 0.6 Rp0.2 = 144 MPa) against the preload: margin **2.9**. Use a thread locker (vibration), not a higher torque.
+
+Camera to bracket, 2 x M3 x 5 through the 3 mm upright: 2 mm into the camera's back threads (thread depth 3 mm and spacing 25 mm ASSUMED; housing taken as aluminium, ASSUMED). At 0.4 N*m, F_V = 667 N against about 1629 N: margin **2.4**. The camera's weight in the cell (gripper pointing down) pulls on these screws: 1.4 N each at 5 g, far below the preload.
+
+| wrist camera (Calc) | value |
+|---|---|
+| depth origin in the gripper frame | x 51.3, y 0, z 52.0 mm (3.7 mm behind the glass, datasheet) |
+| camera above the belt at the wrist look (TCP at HOVER_Z) | 149 mm |
+| nearest part top (tallest part, 35 mm) | 114 mm, D405 ideal range 70-500 mm |
+| camera above the rack floor at the high look | 289 mm |
+| lower edge of the view at the fingertips | z 16.7 mm vs finger top z 11 mm: fingers out of view |
+
+The simulated camera is a single 640 x 480 view with a 58 deg vertical field at the depth origin (the D405's depth field is 87 x 58 deg); its depth noise grows with the square of the distance (sim/camera.py).
+
 ## Summary of checks
 
 | check | value | limit | unit | margin | result |
 |---|---|---|---|---|---|
-| grip_force_worst | 25.3 | 40 | N | 1.6 | OK |
-| bolt_torsion | 0.00138 | 0.04 | N*m | 29.1 | OK |
+| grip_force_worst | 25 | 40 | N | 1.6 | OK |
+| bolt_torsion | 0.00137 | 0.04 | N*m | 29.1 | OK |
 | screw_vonmises | 1.99 | 190 | MPa | 95.5 | OK |
 | nut_pressure | 0.351 | 10 | MPa | 28.5 | OK |
 | screw_critical_speed | 2.4e+03 | 6.12e+04 | rpm | 25.5 | OK |
@@ -188,10 +210,16 @@ Belt 1.96 m x 180 mm at 2.0 kg/m^2 (ASSUMED 2-ply PVC): 0.70 kg; all five workpi
 | gear_root_stress_stall_fault | 30.8 | 60 | MPa | 1.9 | OK |
 | guide_MP | 2.61 | 7.35 | N*m | 2.8 | OK |
 | guide_MY | 0.6 | 7.35 | N*m | 12.2 | OK |
-| guide_C0 | 22.9 | 2.55e+03 | N | 111.5 | OK |
+| guide_C0 | 22.8 | 2.55e+03 | N | 111.7 | OK |
 | finger_stress | 6.65 | 430 | MPa | 64.7 | OK |
 | jaw_screw_tension | 131 | 1.58e+03 | N | 12.1 | OK |
 | jaw_screw_thread_strip | 1.58e+03 | 4.07e+03 | N | 2.6 | OK |
-| wrist_pitch_static | 1.33 | 5 | N*m | 3.7 | OK |
+| wrist_pitch_static | 1.43 | 5 | N*m | 3.5 | OK |
 | conveyor_power | 0.911 | 10 | W | 11.0 | OK |
+| cam_bracket_upright_bending | 0.948 | 240 | MPa | 253.1 | OK |
+| cam_bracket_screw_tension | 7.86 | 833 | N | 106.0 | OK |
+| cam_bracket_thread_strip_cover | 833 | 2.44e+03 | N | 2.9 | OK |
+| cam_screw_thread_strip_camera | 667 | 1.63e+03 | N | 2.4 | OK |
+| wrist_cam_min_range | 114 | 70 | mm | 1.6 | OK |
+| wrist_cam_max_range | 289 | 500 | mm | 1.7 | OK |
 
