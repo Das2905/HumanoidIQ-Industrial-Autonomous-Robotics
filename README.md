@@ -18,8 +18,8 @@ a part is in the wrong compartment.
 
 ![Pick-and-place in the simulation](docs/images/pick_place.gif)
 
-Full demo video (1:25, design and one complete episode):
-[Milestone 1 release](https://github.com/Das2905/HumanoidIQ-Industrial-Autonomous-Robotics/releases/tag/milestone-1).
+Full demo video (6:21, the gripper design and all seven steps, from pick-and-place to fault recovery):
+[Milestone 2 release](https://github.com/Das2905/HumanoidIQ-Industrial-Autonomous-Robotics/releases/tag/milestone-2).
 
 ## Simulation results (Sim)
 
