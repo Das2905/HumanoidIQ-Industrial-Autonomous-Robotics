@@ -27,6 +27,29 @@ the robot pushes the gear flat from its edge, grasps it again and places it in i
 Full demo video (6:21, the gripper design and all seven steps, from pick-and-place to fault recovery):
 [Milestone 2 release](https://github.com/Das2905/HumanoidIQ-Industrial-Autonomous-Robotics/releases/tag/milestone-2).
 
+## How I validated the design in robotics simulation
+
+I validated the gripper on a simulated Unitree G1 in MuJoCo, from the single part up to the full cell with faults.
+Each test runs the same task code; trials are 500 episodes x 5 parts = 2500 attempts.
+
+| What I tested | How | Result (Sim) |
+|---|---|---|
+| Strength of the jaw | FEA of the jaw at the 40 N clamp force | peak 11.9 MPa, 36 times below yield |
+| Fit of all parts | CAD interference check of all 21 parts, fingers at 6 and 60 mm opening | no clashes |
+| Reach on the G1 | 400,000 random waist and arm postures of the G1 with the gripper | [reach map](results/reachability.txt), used to place the conveyor, rack and reject bin within reach |
+| Loads on the G1's wrist | joint torques during the pick-and-place trial | peak 1.13 / 0.81 / 1.10 N*m (roll / pitch / yaw), limits 25 / 5 / 5 N*m |
+| Clamp force | pad contact forces during the trial | peak 40.3 N per pad, set to 40 N |
+| Pick and place | part poses from the simulator | 2500 / 2500 placed, median error 0.9 mm |
+| With cameras | head-camera network + wrist-camera (D405) second look | 2500 / 2500 placed |
+| Defect inspection | 20 % damaged parts, wrist-camera network | 488 / 488 damaged parts caught, 6 / 2012 good parts rejected |
+| Learned grasp | SAC policy on the wrist camera's depth image | 2492 / 2500 placed |
+| Faults and recovery | injected slips, knocks and nudges, up to 2 retries | 2496 / 2500 placed (2260 without recovery) |
+| Robustness to the physics model | friction, part mass and contact stiffness randomized per episode | slips recovered 487 / 500, misplaced parts put right 492 / 500 |
+
+The details and the result files are in the sections below. These are simulation results: they show the design and
+the software work together on the G1 model, not that the real gripper does. Contact physics in particular (friction,
+slips, bounces) is a model, which is why the last row tests how much the results depend on it.
+
 ## Simulation results (Sim)
 
 500 episodes, each with the five parts (gear, bearing, shaft, bolt, housing) once in random order, so 2500 attempts.
