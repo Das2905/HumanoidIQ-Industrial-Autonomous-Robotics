@@ -1,9 +1,11 @@
-# HumanoidIQ: Unitree G1 pick-and-place cell with its own gripper
+# HumanoidIQ: a gripper I designed for the Unitree G1, tested in simulation
 
-A Unitree G1 humanoid in MuJoCo picks machine parts off a conveyor and sorts them into a storage rack, using a
-two-finger parallel gripper designed for its right wrist. The design is fully scripted: one parameter file drives the
-CAD, the calculations, the FEA, the interference check, the bill of materials, the 2D drawings and the simulation
-scene.
+I designed a two-finger parallel gripper for the right wrist of the Unitree G1 humanoid, and tested it on the G1 in
+the MuJoCo simulation: the robot picks machine parts off a conveyor and sorts them into a storage rack. I sized the
+gripper for the G1: it mounts on the G1's wrist flange (hole pattern ASSUMED), its weight (660 g with the wrist
+camera) keeps the peak load on the G1's wrist joints at 1.13 N*m against limits of 5 N*m or more (Sim), and every
+grasp and move is planned within the G1's arm reach and joint limits. The design is fully scripted: one parameter file drives the CAD, the calculations, the FEA, the interference
+check, the bill of materials, the 2D drawings and the simulation scene.
 
 Milestone 1 covers the mechanical design and conventional pick-and-place with known part poses. Phase 4 adds
 cameras: a small trained network finds and identifies each part in the head-camera image, and a second look with the
@@ -14,7 +16,7 @@ after a missed or dropped grasp (detected by pad force sensors), and a check of 
 a part is in the wrong compartment.
 
 > Every number below is either **Calc** (hand calculation from the CAD and catalogue data) or **Sim** (simulation:
-> FEA or MuJoCo). Nothing has been built or measured on hardware.
+> FEA or MuJoCo). The tests ran on a simulated G1; the gripper has not been built or tested on a real G1 yet.
 
 ![A gear slips out of the grip, lands on its edge, is pushed flat, picked again and placed](docs/images/pick_place.gif)
 
@@ -337,6 +339,10 @@ What this shows and what it does not:
   not known.
 
 ## The gripper
+
+I designed the gripper for the Unitree G1's right wrist and tested it on the simulated G1 (all results above). The
+G1's wrist interface is ASSUMED, because Unitree publishes no drawing of it
+(see [bought parts](#bought-parts-and-assumptions)).
 
 ![Gripper assembly drawing](docs/images/gripper_assembly.png)
 
