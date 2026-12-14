@@ -4,8 +4,9 @@ I designed a two-finger parallel gripper for the right wrist of the Unitree G1 h
 the MuJoCo simulation: the robot picks machine parts off a conveyor and sorts them into a storage rack. I sized the
 gripper for the G1: it mounts on the G1's wrist flange (hole pattern ASSUMED), its weight (660 g with the wrist
 camera) keeps the peak load on the G1's wrist joints at 1.13 N*m against limits of 5 N*m or more (Sim), and every
-grasp and move is planned within the G1's arm reach and joint limits. The design is fully scripted: one parameter file drives the CAD, the calculations, the FEA, the interference
-check, the bill of materials, the 2D drawings and the simulation scene.
+grasp and move is planned within the G1's arm reach and joint limits. The design is fully scripted: one parameter
+file drives the CAD, the calculations, the FEA, the interference check, the bill of materials, the 2D drawings and the
+simulation scene.
 
 Milestone 1 covers the mechanical design and conventional pick-and-place with known part poses. Phase 4 adds
 cameras: a small trained network finds and identifies each part in the head-camera image, and a second look with the
