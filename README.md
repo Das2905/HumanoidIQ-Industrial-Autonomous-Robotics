@@ -1,23 +1,14 @@
-# HumanoidIQ: a gripper I designed for the Unitree G1, tested in simulation
+# HumanoidIQ · A parallel gripper and inspection cell for the Unitree G1
 
-I designed a two-finger parallel gripper for the right wrist of the Unitree G1 humanoid, and tested it on the G1 in
-the MuJoCo simulation: the robot picks machine parts off a conveyor and sorts them into a storage rack. I sized the
-gripper for the G1: it mounts on the G1's wrist flange (hole pattern ASSUMED), its weight (660 g with the wrist
-camera) keeps the peak load on the G1's wrist joints at 1.13 N*m against limits of 5 N*m or more (Sim), and every
-grasp and move is planned within the G1's arm reach and joint limits. The design is fully scripted: one parameter
-file drives the CAD, the calculations, the FEA, the interference check, the bill of materials, the 2D drawings and the
-simulation scene.
+**When a part slips, can the robot recover it?** In MuJoCo trials with injected faults, pad-force checks, placement verification and retries raised successful placements from 2,260 to 2,496 out of 2,500.
 
-Milestone 1 covers the mechanical design and conventional pick-and-place with known part poses. Phase 4 adds
-cameras: a small trained network finds and identifies each part in the head-camera image, and a second look with the
-wrist camera corrects the position before the grasp. Phase 5 adds defect inspection: the same wrist-camera look
-checks each part, and defective parts go to the reject bin. Phase 6 trains a closed-loop grasp policy with
-reinforcement learning (SAC) on the wrist camera's depth image. Phase 7 injects faults and adds recovery: retries
-after a missed or dropped grasp (detected by pad force sensors), and a check of every placement, with a re-pick when
-a part is in the wrong compartment.
+I designed a 660 g gripper assembly including the wrist camera, with a 6–60 mm opening and a target force of 40 N per pad. One parameter file drives the CAD, drawings, bill of materials, stress analysis and simulation. The wrist flange pattern is assumed and the gripper remains unbuilt.
 
-> Every number below is either **Calc** (hand calculation from the CAD and catalogue data) or **Sim** (simulation:
-> FEA or MuJoCo). The tests ran on a simulated G1; the gripper has not been built or tested on a real G1 yet.
+The head camera locates each part. A wrist camera refines the grasp and checks for defects. In the inspection trial, the classifier caught all 488 defective parts and rejected six of 2,012 good ones. Separate trials evaluate camera-guided picking, a learned grasp policy and fault recovery.
+
+**Calc** marks calculations from geometry and catalogue data. **Sim** marks FEA or MuJoCo results.
+
+[The gripper](#the-gripper) · [Design results](#design-results) · [Run it](#run-it) · [Mechanical design](https://das2905.github.io/projects/humanoid-gripper.html) · [Robotics](https://das2905.github.io/projects/g1-humanoid-autonomy.html) · [All projects](https://github.com/Das2905)
 
 ![A gear slips out of the grip, lands on its edge, is pushed flat, picked again and placed](docs/images/pick_place.gif)
 
