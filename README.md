@@ -2,9 +2,9 @@
 
 **When a part slips, can the robot recover it?** In MuJoCo trials with injected faults, pad-force checks, placement verification and retries raised successful placements from 2,260 to 2,496 out of 2,500.
 
-I designed a 660 g gripper assembly including the wrist camera, with a 6–60 mm opening and a target force of 40 N per pad. One parameter file drives the CAD, drawings, bill of materials, stress analysis and simulation. The wrist flange pattern is assumed and the gripper remains unbuilt.
+From August to November 2026 I designed a 660 g gripper assembly including the wrist camera, with a 6–60 mm opening and a target force of 40 N per pad. One parameter file drives the CAD, drawings, bill of materials, stress analysis and simulation. The wrist flange pattern is assumed and the gripper remains unbuilt.
 
-The head camera locates each part. A wrist camera refines the grasp and checks for defects. In the inspection trial, the classifier caught all 488 defective parts and rejected six of 2,012 good ones. Separate trials evaluate camera-guided picking, a learned grasp policy and fault recovery.
+The head camera locates each part. A wrist camera refines the grasp and checks for defects. In the inspection trial, the classifier caught all 488 defective parts and rejected six of 2,012 good ones. In separate MuJoCo trials through December 2026, camera-guided picking placed 2,500 of 2,500 parts. The learned grasp policy trained with behaviour cloning and SAC placed 2,492 of 2,500.
 
 **Calc** marks calculations from geometry and catalogue data. **Sim** marks FEA or MuJoCo results.
 
